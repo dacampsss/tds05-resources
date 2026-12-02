@@ -457,6 +457,181 @@
       "use strict";
 
       /* -------------------------------------------------------------------
+       * 1. BANCO DE RESERVA OFFLINE (12 PERGUNTAS REALISTAS DE JAVA)
+       * ------------------------------------------------------------------- */
+      const FALLBACK_QUESTIONS = [
+        {
+          question_id: 900001,
+          title: "Spring Boot application failed to start after upgrading to Java 21",
+          score: 42,
+          answer_count: 4,
+          owner: { display_name: "lucas_dev" },
+          link: "https://stackoverflow.com/questions/tagged/java",
+          tags: ["java", "spring-boot", "java-21", "maven"],
+          body: "<p>Yesterday I <strong>upgraded</strong> our microservice from Java 17 to Java 21. Before the update, everything <strong>worked</strong> fine on our staging server.</p><p>However, when I <strong>ran</strong> <code>mvn spring-boot:run</code> this morning, the application crashed with a <code>BeanCreationException</code>. I <strong>have already checked</strong> the <code>pom.xml</code> dependencies, and they look valid.</p><pre><code>Caused by: java.lang.IllegalStateException: Failed to introspect Class</code></pre><p>Has anyone encountered this issue after migrating to Java 21?</p>"
+        },
+        {
+          question_id: 900002,
+          title: "Why is my Java thread hanging while reading from a Socket InputStream?",
+          score: 19,
+          answer_count: 2,
+          owner: { display_name: "mariana_backend" },
+          link: "https://stackoverflow.com/questions/tagged/java",
+          tags: ["java", "multithreading", "sockets", "io"],
+          body: "<p>I <strong>was debugging</strong> our TCP client yesterday evening when I noticed that the worker thread froze completely.</p><p>The server <strong>sent</strong> the initial handshake packet, and our client <strong>received</strong> the first 1024 bytes. While the thread <strong>was waiting</strong> for the remaining payload, the remote host closed the connection unexpectedly.</p><pre><code>int bytesRead = inputStream.read(buffer);</code></pre><p>How can I configure a read timeout properly in Java?</p>"
+        },
+        {
+          question_id: 900003,
+          title: "NullPointerException when injecting a Service inside a custom Hibernate Validator",
+          score: 31,
+          answer_count: 3,
+          owner: { display_name: "rafael_java" },
+          link: "https://stackoverflow.com/questions/tagged/java",
+          tags: ["java", "spring", "hibernate-validator", "dependency-injection"],
+          body: "<p>We <strong>have used</strong> custom constraint validators in our project for two years without any problems.</p><p>Last week, a teammate <strong>created</strong> a new validator to check duplicate emails in PostgreSQL. When he <strong>tested</strong> the endpoint via Postman, Spring threw a <code>NullPointerException</code> because the repository field was null.</p><pre><code>@Autowired\nprivate UserRepository userRepository;</code></pre><p>What did we miss in the validator configuration?</p>"
+        },
+        {
+          question_id: 900004,
+          title: "ConcurrentModificationException while iterating over an ArrayList in Java 17",
+          score: 54,
+          answer_count: 6,
+          owner: { display_name: "camila_ads" },
+          link: "https://stackoverflow.com/questions/tagged/java",
+          tags: ["java", "collections", "arraylist", "exception"],
+          body: "<p>I <strong>wrote</strong> a cleanup routine to remove expired sessions from an in-memory list.</p><p>While the loop <strong>was iterating</strong> over the active users, another request triggered the removal method and the JVM threw <code>ConcurrentModificationException</code>. I <strong>have tried</strong> wrapping the list with <code>Collections.synchronizedList</code>, but the error still happens.</p><pre><code>for (Session s : activeSessions) {\n    if (s.isExpired()) activeSessions.remove(s);\n}</code></pre>"
+        },
+        {
+          question_id: 900005,
+          title: "Docker container running Java JAR runs out of memory despite Xmx setting",
+          score: 67,
+          answer_count: 5,
+          owner: { display_name: "devops_br" },
+          link: "https://stackoverflow.com/questions/tagged/java",
+          tags: ["java", "docker", "jvm", "memory-leaks"],
+          body: "<p>Our production container restarted three times last night due to OOMKilled.</p><p>We <strong>have configured</strong> <code>-Xmx512m</code> in the Dockerfile, yet the container consumed over 1.2 GB of RAM while it <strong>was processing</strong> large CSV reports. Two days ago we <strong>deployed</strong> a new PDF export library.</p><pre><code>ENTRYPOINT [\"java\", \"-Xmx512m\", \"-jar\", \"app.jar\"]</code></pre><p>Could native off-heap memory be causing this spike?</p>"
+        },
+        {
+          question_id: 900006,
+          title: "How to fix SSLHandshakeException when calling an external REST API with HttpClient?",
+          score: 28,
+          answer_count: 3,
+          owner: { display_name: "pedro_sec" },
+          link: "https://stackoverflow.com/questions/tagged/java",
+          tags: ["java", "ssl", "java-http-client", "https"],
+          body: "<p>Yesterday afternoon the payment gateway provider <strong>updated</strong> their TLS certificate.</p><p>Since that change, our Java 11 client <strong>has failed</strong> every single request with <code>PKIX path building failed</code>. I <strong>imported</strong> the new root certificate into <code>cacerts</code> ten minutes ago, but the service still rejects the handshake.</p><pre><code>HttpResponse&lt;String&gt; res = client.send(request, BodyHandlers.ofString());</code></pre>"
+        },
+        {
+          question_id: 900007,
+          title: "JUnit 5 Mockito test returns null instead of mocked object",
+          score: 39,
+          answer_count: 4,
+          owner: { display_name: "ana_qa" },
+          link: "https://stackoverflow.com/questions/tagged/java",
+          tags: ["java", "junit5", "mockito", "unit-testing"],
+          body: "<p>I <strong>have written</strong> several unit tests for our order processing service today.</p><p>When I <strong>executed</strong> the test suite in IntelliJ IDEA, three tests failed because <code>paymentGateway.charge()</code> returned null. Earlier today I <strong>forgot</strong> to add <code>@ExtendWith(MockitoExtension.class)</code> on the test class, so I added it, but one stub still fails.</p><pre><code>when(paymentGateway.charge(any())).thenReturn(Receipt.ok());</code></pre>"
+        },
+        {
+          question_id: 900008,
+          title: "JDBC batch insert into PostgreSQL is unexpectedly slow",
+          score: 23,
+          answer_count: 2,
+          owner: { display_name: "db_hunter" },
+          link: "https://stackoverflow.com/questions/tagged/java",
+          tags: ["java", "jdbc", "postgresql", "performance"],
+          body: "<p>Last night we <strong>migrated</strong> 500,000 legacy records using a plain JDBC script.</p><p>The script <strong>took</strong> almost 45 minutes to finish even though we used <code>PreparedStatement.addBatch()</code>. While the batch <strong>was running</strong>, CPU usage on the database stayed below 10%.</p><pre><code>ps.executeBatch();\nconnection.commit();</code></pre><p>Have I missed a driver connection parameter like <code>reWriteBatchedInserts</code>?</p>"
+        },
+        {
+          question_id: 900009,
+          title: "Jackson LocalDateTime serialization format changed after Spring Boot update",
+          score: 48,
+          answer_count: 3,
+          owner: { display_name: "json_wizard" },
+          link: "https://stackoverflow.com/questions/tagged/java",
+          tags: ["java", "jackson", "spring-boot", "localdatetime"],
+          body: "<p>Before this sprint, our REST controllers always <strong>returned</strong> timestamps as ISO-8601 strings.</p><p>After we <strong>merged</strong> the dependency update branch yesterday, Jackson started serializing <code>LocalDateTime</code> as a numeric array. Our frontend team <strong>has already reported</strong> that the dashboard date parser broke.</p><pre><code>\"createdAt\": [2026, 5, 14, 10, 30, 0]</code></pre>"
+        },
+        {
+          question_id: 900010,
+          title: "Java Stream Collectors.toMap throws IllegalStateException on duplicate keys",
+          score: 75,
+          answer_count: 5,
+          owner: { display_name: "stream_master" },
+          link: "https://stackoverflow.com/questions/tagged/java",
+          tags: ["java", "java-stream", "lambda", "collections"],
+          body: "<p>I <strong>was refactoring</strong> a legacy loop into a Java Stream pipeline when I hit an <code>IllegalStateException: Duplicate key</code>.</p><p>In the old version, the loop simply <strong>overwrote</strong> existing entries in the <code>HashMap</code>. I <strong>haven't worked</strong> with custom merge functions in <code>Collectors.toMap</code> before.</p><pre><code>Map&lt;String, User&gt; map = users.stream()\n    .collect(Collectors.toMap(User::getEmail, Function.identity()));</code></pre>"
+        },
+        {
+          question_id: 900011,
+          title: "Kafka consumer keeps re-reading the same messages after rebalance",
+          score: 36,
+          answer_count: 2,
+          owner: { display_name: "event_driven" },
+          link: "https://stackoverflow.com/questions/tagged/java",
+          tags: ["java", "apache-kafka", "spring-kafka", "microservices"],
+          body: "<p>Yesterday our consumer group <strong>rebalanced</strong> while a pod <strong>was processing</strong> a large batch of invoices.</p><p>As a result, the new consumer instance <strong>processed</strong> the same 200 messages twice and generated duplicate notifications. We <strong>have disabled</strong> auto-commit in <code>application.yml</code>.</p><pre><code>enable-auto-commit: false</code></pre>"
+        },
+        {
+          question_id: 900012,
+          title: "Gradle build fails with 'Unsupported class file major version 65'",
+          score: 61,
+          answer_count: 4,
+          owner: { display_name: "build_runner" },
+          link: "https://stackoverflow.com/questions/tagged/java",
+          tags: ["java", "gradle", "jdk", "build"],
+          body: "<p>I <strong>cloned</strong> the repository on a fresh Linux machine an hour ago and <strong>tried</strong> to build it with <code>./gradlew clean build</code>.</p><p>The build failed immediately with <code>Unsupported class file major version 65</code>. I <strong>have installed</strong> OpenJDK 21 via SDKMAN, so I am not sure why Gradle is still picking an older runtime.</p><pre><code>./gradlew --version</code></pre>"
+        }
+      ];
+
+      /* -------------------------------------------------------------------
+       * 2. LÉXICO GRAMATICAL (ADVÉRBIOS, PARTICIPIOS E PASSADOS IRREGULARES)
+       * ------------------------------------------------------------------- */
+      const OPTIONAL_ADVERBS =
+        "(?:always|never|ever|just|already|yet|still|recently|lately|not|also|only|simply|basically|actually|currently|previously|suddenly|constantly|repeatedly|finally|successfully|properly|correctly|accidentally|automatically|manually|initially|originally)";
+
+      const IRREGULAR_PARTICIPLES = new Set([
+        "been", "done", "gone", "seen", "written", "taken", "given", "made",
+        "found", "built", "sent", "spent", "kept", "left", "met", "read",
+        "run", "set", "put", "cut", "shut", "split", "spread", "got", "gotten",
+        "had", "broken", "chosen", "spoken", "stolen", "woken", "driven",
+        "eaten", "fallen", "forgotten", "forgiven", "frozen", "hidden",
+        "ridden", "risen", "shaken", "shown", "drawn", "grown", "known",
+        "thrown", "blown", "flown", "worn", "torn", "sworn", "begun", "drunk",
+        "rung", "sung", "sunk", "swum", "caught", "taught", "bought", "brought",
+        "fought", "thought", "sought", "held", "sold", "told", "stood",
+        "understood", "lost", "won", "paid", "said", "laid", "led", "fed",
+        "bled", "bred", "fled", "sped", "heard", "felt", "dealt", "meant",
+        "slept", "swept", "wept", "crept", "leapt", "knelt", "burnt", "learnt",
+        "spelt", "spilt", "spoilt", "dreamt", "burned", "learned", "become",
+        "come", "overcome", "undergone", "overwritten", "rewritten", "undone"
+      ]);
+
+      const IRREGULAR_SIMPLE_PAST = new Set([
+        "went", "came", "saw", "wrote", "took", "gave", "made", "found",
+        "built", "sent", "spent", "kept", "left", "met", "read", "ran",
+        "set", "put", "cut", "shut", "split", "spread", "got", "had",
+        "broke", "chose", "spoke", "stole", "woke", "drove", "ate", "fell",
+        "forgot", "forgave", "froze", "hid", "rode", "rose", "shook", "showed",
+        "drew", "grew", "knew", "threw", "blew", "flew", "wore", "tore",
+        "swore", "began", "drank", "rang", "sang", "sank", "swam", "caught",
+        "taught", "bought", "brought", "fought", "thought", "sought", "held",
+        "sold", "told", "stood", "understood", "lost", "won", "paid", "said",
+        "laid", "led", "fed", "bled", "bred", "fled", "sped", "heard", "felt",
+        "dealt", "meant", "slept", "swept", "wept", "crept", "leapt", "knelt",
+        "burnt", "learnt", "spelt", "spilt", "spoilt", "dreamt", "became",
+        "overcame", "underwent", "did", "overwrote", "rewrote", "undid", "hit",
+        "let", "cost", "quit"
+      ]);
+
+      const NON_VERB_ED_WORDS = new Set([
+        "red", "bed", "shed", "sled", "wed", "med", "ted", "zed", "fred",
+        "ned", "hundred", "thousand", "indeed", "need", "seed", "feed",
+        "speed", "bleed", "breed", "freed", "agreed", "exceed", "proceed",
+        "succeed", "wicked", "naked", "sacred", "beloved", "ragged", "rugged",
+        "crooked", "jagged", "aged", "blessed", "cursed", "thread", "bread",
+        "head", "dead", "lead", "instead", "ahead", "overhead", "embed"
+      ]);
+
+      /* -------------------------------------------------------------------
        * 3. ESTADO GLOBAL DO JOGO E CONFIGURAÇÃO DA API + CACHE
        * ------------------------------------------------------------------- */
       const STACK_API_KEY = "rl_tz6vc8p4sTZ3wdGw3YXe4kyZb";
