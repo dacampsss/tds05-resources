@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StackOverflow Past Hunter (Java Edition)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --so-bg: #1c1d1f;
+      --so-surface: #252629;
+      --so-surface-elevated: #2d2f34;
+      --so-border: #3c3f46;
+      --so-orange: #f48024;
+      --so-orange-hover: #da680f;
+      --so-blue: #379fef;
+      --so-tag-bg: #2e3b47;
+      --so-tag-text: #8cc4f3;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--so-bg);
+      color: #e3e6e8;
+      overflow-x: hidden;
+    }
+
+    code, pre, .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Estilização do conteúdo HTML vindo da API do Stack Overflow */
+    .so-post-body {
+      line-height: 1.72;
+      font-size: 1rem;
+      color: #e3e6e8;
+      word-break: break-word;
+    }
+
+    .so-post-body p {
+      margin-bottom: 1rem;
+    }
+
+    .so-post-body pre {
+      background-color: #141517;
+      border: 1px solid #3c3f46;
+      border-left: 4px solid #f48024;
+      border-radius: 0.5rem;
+      padding: 0.875rem 1rem;
+      margin: 1rem 0;
+      overflow-x: auto;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      color: #cbd5e1;
+      position: relative;
+    }
+
+    .so-post-body pre::before {
+      content: "BLOCO DE CÓDIGO (Evite copiar código — busque frases em inglês no texto!)";
+      display: block;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #f48024;
+      margin-bottom: 0.45rem;
+      opacity: 0.9;
+    }
+
+    .so-post-body code:not(pre code) {
+      background-color: #2f333a;
+      color: #f8b886;
+      padding: 0.15rem 0.4rem;
+      border-radius: 0.3rem;
+      font-size: 0.88em;
+      border: 1px solid #3f444e;
+    }
+
+    .so-post-body ul, .so-post-body ol {
+      margin-left: 1.5rem;
+      margin-bottom: 1rem;
+      list-style-type: disc;
+    }
+
+    .so-post-body ol {
+      list-style-type: decimal;
+    }
+
+    .so-post-body li {
+      margin-bottom: 0.35rem;
+    }
+
+    .so-post-body blockquote {
+      border-left: 3px solid #64748b;
+      padding-left: 0.9rem;
+      color: #94a3b8;
+      font-style: italic;
+      margin: 0.85rem 0;
+    }
+
+    .so-post-body a {
+      color: #379fef;
+      text-decoration: underline;
+    }
+
+    /* Animações suaves */
+    @keyframes slideDownFade {
+      0% { opacity: 0; transform: translateY(-14px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    .animate-toast {
+      animation: slideDownFade 0.25s ease-out forwards;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #1c1d1f;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #3c3f46;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #525760;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-orange-500/30 selection:text-orange-200">
+
+  <!-- ===================================================================== -->
+  <!-- TELA 1: TELA INICIAL (INTRO / REGRAS)                                 -->
+  <!-- ===================================================================== -->
+  <section id="start-screen" class="flex-1 flex items-center justify-center p-4 sm:p-6">
+    <div class="w-full max-w-3xl bg-[#252629] border border-[#3c3f46] rounded-2xl shadow-2xl overflow-hidden">
+      <!-- Topo estilo Stack Overflow -->
+      <div class="h-1.5 w-full bg-gradient-to-r from-[#f48024] via-amber-500 to-[#379fef]"></div>
+
+      <div class="p-6 sm:p-10">
+        <!-- Cabeçalho -->
+        <div class="flex flex-wrap items-center gap-3 mb-4">
+          <div class="w-12 h-12 rounded-xl bg-[#f48024]/15 border border-[#f48024]/40 flex items-center justify-center shrink-0">
+            <!-- Ícone Stack -->
+            <svg class="w-7 h-7 text-[#f48024]" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M18.986 21.865v-6.404h2.134V24H1.844v-8.539h2.13v6.404h15.012zM6.111 19.731H16.85v-2.137H6.111v2.137zm.259-4.852l10.48 2.189.451-2.07-10.478-2.187-.453 2.068zm1.359-5.056l9.705 4.53.903-1.95-9.706-4.53-.902 1.95zm2.715-4.785l8.217 6.855 1.359-1.62-8.216-6.853-1.36 1.618zM15.751 0l-1.746 1.294 6.405 8.604 1.746-1.294L15.749 0z"/>
+            </svg>
+          </div>
+          <div>
+            <span class="inline-block text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-[#2e3b47] text-[#8cc4f3] mb-1">
+              Inglês Instrumental • TI / ADS
+            </span>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+              StackOverflow <span class="text-[#f48024]">Past Hunter</span>
+              <span class="text-sm sm:text-base font-mono font-semibold text-slate-400 block sm:inline sm:ml-2">[Java Edition]</span>
+            </h1>
+          </div>
+        </div>
+
+        <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-6">
+          Explore perguntas reais de desenvolvedores na comunidade <strong class="text-white">Java</strong> do Stack Overflow em inglês. Sua missão é caçar frases que utilizem corretamente os tempos verbais do passado.
+        </p>
+
+        <!-- Regras do Jogo -->
+        <div class="bg-[#1c1d1f] border border-[#3c3f46] rounded-xl p-5 mb-6 space-y-3.5">
+          <h2 class="text-sm font-bold uppercase tracking-wider text-[#f48024] flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            Como Funciona
+          </h2>
+
+          <ul class="space-y-2.5 text-sm text-slate-300">
+            <li class="flex items-start gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-[#f48024]/20 text-[#f48024] font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
+              <span>Leia o texto em inglês da pergunta exibida na tela (ignore os blocos de código).</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-[#f48024]/20 text-[#f48024] font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
+              <span>Encontre, copie e cole no campo inferior uma frase da página que contenha <strong class="text-emerald-400">Simple Past</strong>, <strong class="text-sky-400">Present Perfect</strong> ou <strong class="text-amber-400">Past Continuous</strong>.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-[#f48024]/20 text-[#f48024] font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">3</span>
+              <span>Se a página atual não tiver nenhuma frase nesses tempos (ou estiver difícil), clique em <strong class="text-white">"Nova Página (Pular)"</strong> quantas vezes quiser sem penalidade.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-rose-500/20 text-rose-400 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">!</span>
+              <span><strong class="text-rose-400">Cuidado:</strong> Se você enviar um trecho que não existe na página ou que não possui nenhum dos 3 tempos verbais, é <strong class="text-white">Game Over</strong> imediato!</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Mini Guia dos 3 Tempos -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-8">
+          <div class="bg-[#2d2f34] border border-[#3c3f46] rounded-xl p-3.5">
+            <div class="text-xs font-bold text-emerald-400 uppercase mb-1">Simple Past</div>
+            <div class="text-xs text-slate-300 font-mono mb-1">verbo-ed / irregular / did / was-were</div>
+            <p class="text-xs text-slate-400 italic">"I <strong class="text-emerald-300">tried</strong> to compile the project yesterday."</p>
+          </div>
+          <div class="bg-[#2d2f34] border border-[#3c3f46] rounded-xl p-3.5">
+            <div class="text-xs font-bold text-sky-400 uppercase mb-1">Present Perfect</div>
+            <div class="text-xs text-slate-300 font-mono mb-1">have / has + particípio (-ed / 3ª col)</div>
+            <p class="text-xs text-slate-400 italic">"We <strong class="text-sky-300">have updated</strong> the Spring Boot version."</p>
+          </div>
+          <div class="bg-[#2d2f34] border border-[#3c3f46] rounded-xl p-3.5">
+            <div class="text-xs font-bold text-amber-400 uppercase mb-1">Past Continuous</div>
+            <div class="text-xs text-slate-300 font-mono mb-1">was / were + verbo-ing</div>
+            <p class="text-xs text-slate-400 italic">"The server <strong class="text-amber-300">was running</strong> out of memory."</p>
+          </div>
+        </div>
+
+        <!-- Botão Principal -->
+        <button id="btn-start-game" type="button" class="w-full py-4 px-6 rounded-xl bg-[#f48024] hover:bg-[#da680f] active:scale-[0.99] text-white font-bold text-base sm:text-lg shadow-lg shadow-orange-950/40 transition flex items-center justify-center gap-3 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          Iniciar Jogo (Carregar Página Aleatória)
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- TELA 2: JOGO ATIVO (HUD SUPERIOR + POST DO STACK OVERFLOW + RODAPÉ)   -->
+  <!-- ===================================================================== -->
+  <section id="game-screen" class="hidden flex-1 flex flex-col min-h-screen">
+
+    <!-- HUD SUPERIOR FIXO -->
+    <header class="sticky top-0 z-30 bg-[#252629]/95 backdrop-blur border-b border-[#3c3f46] shadow-md">
+      <div class="h-1 w-full bg-[#f48024]"></div>
+      <div class="max-w-5xl mx-auto px-3 sm:px-6 py-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2 sm:gap-4">
+
+          <!-- Marca + Status da Fonte (API / Offline) -->
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-[#f48024]/15 border border-[#f48024]/40 flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4 text-[#f48024]" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M18.986 21.865v-6.404h2.134V24H1.844v-8.539h2.13v6.404h15.012zM6.111 19.731H16.85v-2.137H6.111v2.137zm.259-4.852l10.48 2.189.451-2.07-10.478-2.187-.453 2.068zm1.359-5.056l9.705 4.53.903-1.95-9.706-4.53-.902 1.95zm2.715-4.785l8.217 6.855 1.359-1.62-8.216-6.853-1.36 1.618zM15.751 0l-1.746 1.294 6.405 8.604 1.746-1.294L15.749 0z"/>
+              </svg>
+            </div>
+            <div class="leading-tight">
+              <div class="font-bold text-sm text-white">Past Hunter <span class="text-[#f48024] font-mono text-xs">[java]</span></div>
+              <div id="source-badge" class="text-[11px] text-emerald-400 flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span>
+                <span>API Stack Exchange</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Métricas (Timer e Placar) + Botão Nova Página -->
+          <div class="flex items-center gap-2 sm:gap-3 ml-auto sm:ml-0">
+            <!-- Timer -->
+            <div class="bg-[#1c1d1f] border border-[#3c3f46] rounded-lg px-3 py-1.5 flex items-center gap-1.5" title="Tempo decorrido">
+              <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+              <span id="hud-timer" class="font-mono font-bold text-sm text-white">00:00</span>
+            </div>
+
+            <!-- Contador de Frases -->
+            <div class="bg-[#1c1d1f] border border-[#3c3f46] rounded-lg px-3 py-1.5 flex items-center gap-1.5" title="Frases validadas">
+              <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+              <span class="text-xs text-slate-400 hidden xs:inline">Frases:</span>
+              <span id="hud-score" class="font-mono font-bold text-sm text-emerald-400">0</span>
+            </div>
+
+            <!-- Botão Nova Página (Pular) -->
+            <button id="btn-skip-page" type="button" class="px-3 py-1.5 rounded-lg bg-[#2d2f34] hover:bg-[#383b42] active:scale-[0.98] border border-[#4a4e57] text-slate-200 font-semibold text-xs sm:text-sm transition flex items-center gap-1.5 cursor-pointer">
+              <svg class="w-4 h-4 text-[#379fef]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+              </svg>
+              <span>Nova Página (Pular)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Cola Visual Discreta das Estruturas -->
+        <div class="mt-2 pt-2 border-t border-[#3c3f46]/70 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] sm:text-xs text-slate-400">
+          <span class="font-semibold text-slate-300">Cola rápida:</span>
+          <span><strong class="text-emerald-400">Simple Past:</strong> -ed / irregulares / did / was-were</span>
+          <span class="text-slate-600 hidden sm:inline">•</span>
+          <span><strong class="text-sky-400">Present Perfect:</strong> have/has + particípio</span>
+          <span class="text-slate-600 hidden sm:inline">•</span>
+          <span><strong class="text-amber-400">Past Continuous:</strong> was/were + -ing</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- BANNER DE FEEDBACK POSITIVO (TOAST AO ACERTAR) -->
+    <div id="success-toast" class="hidden fixed top-24 left-1/2 -translate-x-1/2 z-40 w-[92%] max-w-xl bg-emerald-950/95 border border-emerald-500 text-emerald-100 px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 animate-toast">
+      <div class="w-8 h-8 rounded-lg bg-emerald-500/20 flex items-center justify-center shrink-0">
+        <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+        </svg>
+      </div>
+      <div class="text-xs sm:text-sm">
+        <div id="toast-title" class="font-bold text-emerald-300">✔ Estrutura detectada!</div>
+        <div id="toast-detail" class="text-emerald-100/90 mt-0.5">Carregando próxima página...</div>
+      </div>
+    </div>
+
+    <!-- ÁREA CENTRAL: POST DO STACK OVERFLOW -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 pt-5 pb-44 sm:pb-40">
+      <!-- Estado de Carregamento -->
+      <div id="loading-state" class="hidden bg-[#252629] border border-[#3c3f46] rounded-2xl p-10 text-center">
+        <div class="inline-block w-9 h-9 border-4 border-[#f48024]/30 border-t-[#f48024] rounded-full animate-spin mb-3"></div>
+        <p class="text-slate-300 font-medium text-sm">Buscando pergunta na categoria <code class="text-[#f48024]">java</code> do Stack Overflow...</p>
+      </div>
+
+      <!-- Card da Pergunta -->
+      <article id="question-card" class="bg-[#252629] border border-[#3c3f46] rounded-2xl shadow-xl overflow-hidden">
+        <!-- Cabeçalho da Pergunta -->
+        <div class="p-5 sm:p-7 border-b border-[#3c3f46]">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 mb-2.5">
+            <div class="flex flex-wrap items-center gap-3">
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#1c1d1f] border border-[#3c3f46] text-slate-300 font-mono">
+                ▲ <strong id="q-score" class="text-white">0</strong> votes
+              </span>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#1c1d1f] border border-[#3c3f46] text-slate-300 font-mono">
+                💬 <strong id="q-answers" class="text-white">0</strong> answers
+              </span>
+              <span>Perguntado por <strong id="q-author" class="text-[#379fef]">developer</strong></span>
+            </div>
+            <a id="q-link" href="#" target="_blank" rel="noopener noreferrer" class="text-slate-400 hover:text-[#f48024] transition inline-flex items-center gap-1">
+              <span>Ver original</span>
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+              </svg>
+            </a>
+          </div>
+
+          <!-- Título da Pergunta -->
+          <h2 id="q-title" class="text-xl sm:text-2xl font-bold text-white leading-snug mb-3.5">
+            Título da Pergunta
+          </h2>
+
+          <!-- Tags -->
+          <div id="q-tags" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- Corpo HTML da Pergunta -->
+        <div class="p-5 sm:p-7 bg-[#212225]">
+          <div id="q-body" class="so-post-body"></div>
+        </div>
+      </article>
+    </main>
+
+    <!-- ÁREA INFERIOR FIXA (RODAPÉ INTERATIVO) -->
+    <footer class="fixed bottom-0 inset-x-0 z-30 bg-[#252629]/95 backdrop-blur border-t border-[#3c3f46] shadow-[0_-8px_25px_rgba(0,0,0,0.45)]">
+      <div class="max-w-5xl mx-auto px-3 sm:px-6 py-3 sm:py-3.5">
+        <form id="verify-form" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+          <div class="relative flex-1">
+            <input
+              id="phrase-input"
+              type="text"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="Cole aqui a frase copiada da página acima..."
+              class="w-full bg-[#141517] border border-[#4a4e57] focus:border-[#f48024] focus:ring-2 focus:ring-[#f48024]/30 rounded-xl px-4 py-3 text-sm sm:text-base text-white placeholder-slate-500 outline-none transition"
+            />
+          </div>
+          <button
+            id="btn-verify"
+            type="submit"
+            class="px-6 py-3 rounded-xl bg-[#f48024] hover:bg-[#da680f] active:scale-[0.98] text-white font-bold text-sm sm:text-base shadow-lg shadow-orange-950/30 transition flex items-center justify-center gap-2 shrink-0 cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <span>Verificar Frase</span>
+          </button>
+        </form>
+      </div>
+    </footer>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- TELA 3: GAME OVER                                                     -->
+  <!-- ===================================================================== -->
+  <section id="gameover-screen" class="hidden flex-1 flex items-center justify-center p-4 sm:p-6">
+    <div class="w-full max-w-3xl bg-[#252629] border border-[#3c3f46] rounded-2xl shadow-2xl overflow-hidden">
+      <div class="h-1.5 w-full bg-gradient-to-r from-rose-600 via-red-500 to-amber-500"></div>
+
+      <div class="p-6 sm:p-8">
+        <!-- Cabeçalho Game Over -->
+        <div class="flex items-center gap-3.5 mb-5">
+          <div class="w-12 h-12 rounded-xl bg-rose-500/15 border border-rose-500/40 flex items-center justify-center shrink-0">
+            <svg class="w-7 h-7 text-rose-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+            </svg>
+          </div>
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-rose-400">Fim de Jogo</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Game Over!</h2>
+          </div>
+        </div>
+
+        <!-- Estatísticas Finais -->
+        <div class="grid grid-cols-2 gap-3 sm:gap-4 mb-6">
+          <div class="bg-[#1c1d1f] border border-[#3c3f46] rounded-xl p-4 text-center">
+            <div class="text-xs uppercase tracking-wider text-slate-400 mb-1">Tempo Total</div>
+            <div id="final-time" class="font-mono text-2xl sm:text-3xl font-extrabold text-white">00:00</div>
+          </div>
+          <div class="bg-[#1c1d1f] border border-[#3c3f46] rounded-xl p-4 text-center">
+            <div class="text-xs uppercase tracking-wider text-slate-400 mb-1">Frases Encontradas</div>
+            <div id="final-score" class="font-mono text-2xl sm:text-3xl font-extrabold text-emerald-400">0</div>
+          </div>
+        </div>
+
+        <!-- Motivo do Game Over -->
+        <div class="bg-rose-950/35 border border-rose-500/40 rounded-xl p-4 sm:p-5 mb-6">
+          <div class="text-xs font-bold uppercase tracking-wider text-rose-400 mb-1.5">Motivo da Eliminação</div>
+          <p id="gameover-reason" class="text-sm text-rose-100 leading-relaxed mb-3"></p>
+          <div class="bg-[#141517] border border-rose-500/30 rounded-lg p-3 text-xs sm:text-sm font-mono text-slate-300 break-words">
+            <span class="text-slate-500 block text-[11px] mb-1">Trecho submetido:</span>
+            "<span id="gameover-submitted" class="text-rose-300"></span>"
+          </div>
+        </div>
+
+        <!-- Resumo das Frases Acertadas -->
+        <div class="mb-7">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300 mb-3 flex items-center justify-between">
+            <span>Frases Acertadas na Partida</span>
+            <span id="history-count-badge" class="text-xs font-mono px-2 py-0.5 rounded bg-[#1c1d1f] text-slate-400">0 itens</span>
+          </h3>
+          <div id="found-history-list" class="max-h-56 overflow-y-auto space-y-2 pr-1">
+            <!-- Preenchido via JS -->
+          </div>
+        </div>
+
+        <!-- Botão Jogar Novamente -->
+        <button id="btn-play-again" type="button" class="w-full py-4 px-6 rounded-xl bg-[#f48024] hover:bg-[#da680f] active:scale-[0.99] text-white font-bold text-base sm:text-lg shadow-lg shadow-orange-950/40 transition flex items-center justify-center gap-2.5 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+          </svg>
+          Jogar Novamente
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- LÓGICA DO JOGO, API STACK OVERFLOW, FALLBACK E MOTOR GRAMATICAL       -->
+  <!-- ===================================================================== -->
+  <script>
+    (function () {
+      "use strict";
+
+      /* -------------------------------------------------------------------
+       * 3. ESTADO GLOBAL DO JOGO E CONFIGURAÇÃO DA API + CACHE
+       * ------------------------------------------------------------------- */
+      const STACK_API_KEY = "rl_tz6vc8p4sTZ3wdGw3YXe4kyZb";
+      const STACK_API_PAGESIZE = 60;
+      const CACHE_STORAGE_KEY = "so_past_hunter_java_cache_v1";
+      const SEEN_STORAGE_KEY = "so_past_hunter_java_seen_v1";
+      const CACHE_TTL_MS = 6 * 60 * 60 * 1000; // 6 horas de validade para o lote em cache
+
+      const gameState = {
+        isPlaying: false,
+        score: 0,
+        secondsElapsed: 0,
+        timerInterval: null,
+        seenQuestionIds: new Set(),
+        apiPool: [],
+        apiPage: 1,
+        apiSortIndex: 0,
+        usingFallback: false,
+        loadedFromCache: false,
+        currentQuestion: null,
+        currentPlainText: "",
+        foundHistory: [] // { text, tense, match }
+      };
+
+      const API_SORTS = ["hot", "votes", "activity"];
+
+      /* -------------------------------------------------------------------
+       * 4. REFERÊNCIAS DO DOM
+       * ------------------------------------------------------------------- */
+      const startScreen = document.getElementById("start-screen");
+      const gameScreen = document.getElementById("game-screen");
+      const gameoverScreen = document.getElementById("gameover-screen");
+
+      const btnStartGame = document.getElementById("btn-start-game");
+      const btnSkipPage = document.getElementById("btn-skip-page");
+      const btnPlayAgain = document.getElementById("btn-play-again");
+      const verifyForm = document.getElementById("verify-form");
+      const phraseInput = document.getElementById("phrase-input");
+
+      const hudTimer = document.getElementById("hud-timer");
+      const hudScore = document.getElementById("hud-score");
+      const sourceBadge = document.getElementById("source-badge");
+
+      const loadingState = document.getElementById("loading-state");
+      const questionCard = document.getElementById("question-card");
+      const qScore = document.getElementById("q-score");
+      const qAnswers = document.getElementById("q-answers");
+      const qAuthor = document.getElementById("q-author");
+      const qLink = document.getElementById("q-link");
+      const qTitle = document.getElementById("q-title");
+      const qTags = document.getElementById("q-tags");
+      const qBody = document.getElementById("q-body");
+
+      const successToast = document.getElementById("success-toast");
+      const toastTitle = document.getElementById("toast-title");
+      const toastDetail = document.getElementById("toast-detail");
+
+      const finalTime = document.getElementById("final-time");
+      const finalScore = document.getElementById("final-score");
+      const gameoverReason = document.getElementById("gameover-reason");
+      const gameoverSubmitted = document.getElementById("gameover-submitted");
+      const foundHistoryList = document.getElementById("found-history-list");
+      const historyCountBadge = document.getElementById("history-count-badge");
+
+      let toastTimeout = null;
+
+      /* -------------------------------------------------------------------
+       * 5. FUNÇÕES UTILITÁRIAS DE FORMATAÇÃO E NORMALIZAÇÃO
+       * ------------------------------------------------------------------- */
+      function formatTime(totalSeconds) {
+        const mins = Math.floor(totalSeconds / 60);
+        const secs = totalSeconds % 60;
+        return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+      }
+
+      function decodeHtmlEntities(str) {
+        const txt = document.createElement("textarea");
+        txt.innerHTML = str;
+        return txt.value;
+      }
+
+      // Normaliza texto para comparação robusta entre o que o aluno copiou da tela e o DOM
+      function normalizeText(str) {
+        return str
+          .replace(/[\u2018\u2019]/g, "'") // aspas simples curvas -> reta
+          .replace(/[\u201C\u201D]/g, '"') // aspas duplas curvas -> reta
+          .replace(/\u00A0/g, " ")         // non-breaking space
+          .replace(/\s+/g, " ")            // múltiplos espaços / quebras de linha -> 1 espaço
+          .trim()
+          .toLowerCase();
+      }
+
+      function escapeHtml(str) {
+        return str
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      /* -------------------------------------------------------------------
+       * 6. BUSCA EM LOTE NA API DO STACK OVERFLOW + CACHE + FALLBACK
+       * ------------------------------------------------------------------- */
+      function loadSeenIdsFromStorage() {
+        try {
+          const raw = localStorage.getItem(SEEN_STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+              parsed.forEach((id) => gameState.seenQuestionIds.add(id));
+            }
+          }
+        } catch (e) {
+          console.warn("Não foi possível ler histórico de IDs no localStorage:", e);
+        }
+      }
+
+      function saveSeenIdsToStorage() {
+        try {
+          // Mantém no máximo os últimos 500 IDs vistos para não inflar o storage
+          const arr = Array.from(gameState.seenQuestionIds).slice(-500);
+          localStorage.setItem(SEEN_STORAGE_KEY, JSON.stringify(arr));
+        } catch (e) {
+          console.warn("Não foi possível salvar histórico de IDs no localStorage:", e);
+        }
+      }
+
+      function readCacheFromStorage() {
+        try {
+          const raw = localStorage.getItem(CACHE_STORAGE_KEY);
+          if (!raw) return null;
+          const cacheObj = JSON.parse(raw);
+          if (!cacheObj || !Array.isArray(cacheObj.items) || !cacheObj.timestamp) {
+            return null;
+          }
+          // Verifica expiração (TTL de 6 horas)
+          if (Date.now() - cacheObj.timestamp > CACHE_TTL_MS) {
+            localStorage.removeItem(CACHE_STORAGE_KEY);
+            return null;
+          }
+          return cacheObj;
+        } catch (e) {
+          console.warn("Falha ao ler cache do localStorage:", e);
+          return null;
+        }
+      }
+
+      function writeCacheToStorage(items, apiPage, apiSortIndex) {
+        try {
+          // Armazena apenas os campos essenciais para economizar espaço no localStorage
+          const compactItems = items.map((q) => ({
+            question_id: q.question_id,
+            title: q.title,
+            score: q.score,
+            answer_count: q.answer_count,
+            owner: q.owner ? { display_name: q.owner.display_name } : { display_name: "developer" },
+            link: q.link,
+            tags: q.tags,
+            body: q.body
+          }));
+
+          const payload = {
+            timestamp: Date.now(),
+            apiPage,
+            apiSortIndex,
+            items: compactItems
+          };
+          localStorage.setItem(CACHE_STORAGE_KEY, JSON.stringify(payload));
+        } catch (e) {
+          console.warn("Não foi possível gravar lote no localStorage:", e);
+        }
+      }
+
+      function hydratePoolFromStorageIfNeeded() {
+        loadSeenIdsFromStorage();
+        if (gameState.apiPool.length > 0) return;
+
+        const cached = readCacheFromStorage();
+        if (cached && cached.items.length > 0) {
+          gameState.apiPage = cached.apiPage || 1;
+          gameState.apiSortIndex = cached.apiSortIndex || 0;
+          const unseen = cached.items.filter(
+            (q) => q && q.question_id && !gameState.seenQuestionIds.has(q.question_id)
+          );
+          if (unseen.length > 0) {
+            gameState.apiPool = unseen;
+            gameState.loadedFromCache = true;
+            updateSourceBadge("cache", unseen.length);
+          }
+        }
+      }
+
+      async function fetchQuestionsBatchFromApi() {
+        const sortMode = API_SORTS[gameState.apiSortIndex % API_SORTS.length];
+        const currentPage = gameState.apiPage;
+
+        // Avança paginação/ordenação para o próximo lote caso este se esgote
+        if (gameState.apiPage >= 5) {
+          gameState.apiPage = 1;
+          gameState.apiSortIndex++;
+        } else {
+          gameState.apiPage++;
+        }
+
+        const params = new URLSearchParams({
+          page: String(currentPage),
+          pagesize: String(STACK_API_PAGESIZE),
+          order: "desc",
+          sort: sortMode,
+          tagged: "java",
+          site: "stackoverflow",
+          filter: "withbody",
+          key: STACK_API_KEY
+        });
+
+        const endpoint = `https://api.stackexchange.com/2.3/questions?${params.toString()}`;
+
+        try {
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 8000);
+
+          const response = await fetch(endpoint, { signal: controller.signal });
+          clearTimeout(timeoutId);
+
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+
+          const data = await response.json();
+          if (!data || !Array.isArray(data.items) || data.items.length === 0) {
+            throw new Error("Resposta vazia da API");
+          }
+
+          // Salva o lote bruto no localStorage para futuras sessões/recarregamentos
+          writeCacheToStorage(data.items, gameState.apiPage, gameState.apiSortIndex);
+
+          // Filtra apenas perguntas ainda não vistas pelo estudante
+          let freshItems = data.items.filter(
+            (q) => q && q.question_id && !gameState.seenQuestionIds.has(q.question_id)
+          );
+
+          // Caso o aluno já tenha visto todas do lote, permite reutilizar o lote
+          if (freshItems.length === 0) {
+            freshItems = [...data.items];
+          }
+
+          gameState.apiPool.push(...freshItems);
+          gameState.usingFallback = false;
+          gameState.loadedFromCache = false;
+          updateSourceBadge("live", gameState.apiPool.length);
+        } catch (err) {
+          console.warn("API Stack Exchange indisponível ou bloqueada. Ativando modo offline:", err.message);
+          gameState.usingFallback = true;
+          updateSourceBadge("offline", FALLBACK_QUESTIONS.length);
+        }
+      }
+
+      function updateSourceBadge(mode, poolCount) {
+        if (mode === "offline") {
+          sourceBadge.className = "text-[11px] text-amber-400 flex items-center gap-1";
+          sourceBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400 inline-block"></span><span>Modo Offline • Acervo Reserva</span>`;
+        } else if (mode === "cache") {
+          sourceBadge.className = "text-[11px] text-sky-400 flex items-center gap-1";
+          sourceBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-sky-400 inline-block"></span><span>API Ao Vivo • Cache (${poolCount} em lote)</span>`;
+        } else {
+          sourceBadge.className = "text-[11px] text-emerald-400 flex items-center gap-1";
+          sourceBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span><span>API Ao Vivo • Cache (${poolCount} em lote)</span>`;
+        }
+      }
+
+      function pickRandomFallbackQuestion() {
+        let available = FALLBACK_QUESTIONS.filter(
+          (q) => !gameState.seenQuestionIds.has(q.question_id)
+        );
+        // Se o aluno já viu todas as 12 de reserva, reinicia o ciclo do fallback
+        if (available.length === 0) {
+          FALLBACK_QUESTIONS.forEach((q) => gameState.seenQuestionIds.delete(q.question_id));
+          available = [...FALLBACK_QUESTIONS];
+        }
+        const idx = Math.floor(Math.random() * available.length);
+        return available[idx];
+      }
+
+      async function loadNextQuestion() {
+        // Garante hidratação inicial do cache persistente antes de qualquer requisição
+        hydratePoolFromStorageIfNeeded();
+
+        // Remove itens já vistos do pool em memória
+        gameState.apiPool = gameState.apiPool.filter(
+          (q) => !gameState.seenQuestionIds.has(q.question_id)
+        );
+
+        // Só exibe spinner e vai à rede se o lote em memória/cache estiver vazio
+        if (gameState.apiPool.length === 0 && !gameState.usingFallback) {
+          loadingState.classList.remove("hidden");
+          questionCard.classList.add("hidden");
+          btnSkipPage.disabled = true;
+          btnSkipPage.classList.add("opacity-50");
+
+          await fetchQuestionsBatchFromApi();
+
+          loadingState.classList.add("hidden");
+          questionCard.classList.remove("hidden");
+          btnSkipPage.disabled = false;
+          btnSkipPage.classList.remove("opacity-50");
+        }
+
+        let selected = null;
+        if (gameState.apiPool.length > 0) {
+          const randomIndex = Math.floor(Math.random() * gameState.apiPool.length);
+          selected = gameState.apiPool.splice(randomIndex, 1)[0];
+          updateSourceBadge(gameState.loadedFromCache ? "cache" : "live", gameState.apiPool.length);
+        } else {
+          selected = pickRandomFallbackQuestion();
+          updateSourceBadge("offline", FALLBACK_QUESTIONS.length);
+        }
+
+        gameState.seenQuestionIds.add(selected.question_id);
+        saveSeenIdsToStorage();
+        gameState.currentQuestion = selected;
+        renderQuestion(selected);
+        phraseInput.focus();
+      }
+
+      function renderQuestion(q) {
+        qScore.textContent = q.score ?? 0;
+        qAnswers.textContent = q.answer_count ?? 0;
+        qAuthor.textContent = (q.owner && q.owner.display_name) ? decodeHtmlEntities(q.owner.display_name) : "stackoverflow_user";
+        qLink.href = q.link || "https://stackoverflow.com/questions/tagged/java";
+        qTitle.textContent = decodeHtmlEntities(q.title || "Untitled Question");
+
+        // Renderiza tags
+        qTags.innerHTML = "";
+        (q.tags || ["java"]).forEach((tag) => {
+          const span = document.createElement("span");
+          span.className = "px-2.5 py-0.5 rounded-md bg-[#2e3b47] text-[#8cc4f3] font-mono text-xs border border-[#3d4f60]";
+          span.textContent = tag;
+          qTags.appendChild(span);
+        });
+
+        // Sanitização básica de scripts antes de inserir o HTML do Stack Overflow
+        const tempDiv = document.createElement("div");
+        tempDiv.innerHTML = q.body || "";
+        tempDiv.querySelectorAll("script, iframe, object, embed, style").forEach((el) => el.remove());
+
+        qBody.innerHTML = tempDiv.innerHTML;
+
+        // Extrai todo o texto visível da página (Título + Corpo sem o rótulo visual ::before)
+        // para validar se o trecho colado pelo aluno realmente pertence à página atual
+        const fullVisibleText = `${qTitle.innerText} ${qBody.innerText}`;
+        gameState.currentPlainText = normalizeText(fullVisibleText);
+      }
+
+      /* -------------------------------------------------------------------
+       * 7. MOTOR DE VERIFICAÇÃO GRAMATICAL (CLIENT-SIDE)
+       * ------------------------------------------------------------------- */
+
+      function isParticipleWord(word) {
+        const w = word.toLowerCase();
+        if (IRREGULAR_PARTICIPLES.has(w)) return true;
+        // Verbo regular terminado em -ed (mínimo 4 letras, ex: used, fixed, tried, pushed)
+        if (w.length >= 4 && w.endsWith("ed") && !NON_VERB_ED_WORDS.has(w)) {
+          return true;
+        }
+        return false;
+      }
+
+      function analyzeEnglishTense(rawInput) {
+        const cleaned = rawInput
+          .replace(/[\u2018\u2019]/g, "'")
+          .replace(/[\u201C\u201D]/g, '"')
+          .replace(/\s+/g, " ")
+          .trim();
+
+        // Verifica tamanho mínimo razoável (evita colar apenas uma palavra isolada como "tried" sem contexto de frase)
+        const words = cleaned.split(/\s+/);
+        if (words.length < 2) {
+          return {
+            valid: false,
+            reason: "Você colou apenas uma palavra isolada. Copie uma frase ou oração completa da página (com pelo menos sujeito/contexto e verbo)."
+          };
+        }
+
+        // -----------------------------------------------------------------
+        // A. CHECAGEM DE PAST CONTINUOUS: was/were/wasn't/weren't + (-adv-) + verbo-ing
+        // -----------------------------------------------------------------
+        const pastContRegex = new RegExp(
+          `\\b(was|were|wasn't|weren't|was\\s+not|were\\s+not)\\b(?:\\s+${OPTIONAL_ADVERBS})?\\s+([a-z]{2,}ing)\\b`,
+          "i"
+        );
+        const pastContMatch = cleaned.match(pastContRegex);
+        if (pastContMatch) {
+          // Garante que não seja substantivo comum como "thing", "string", "spring", "nothing", "something", "everything", "anything", "morning", "evening", "during"
+          const ingWord = pastContMatch[2].toLowerCase();
+          const nonVerbIng = new Set([
+            "thing", "string", "spring", "ring", "king", "wing", "swing",
+            "nothing", "something", "everything", "anything", "morning",
+            "evening", "during", "ceiling", "meaning", "warning", "setting"
+          ]);
+          if (!nonVerbIng.has(ingWord)) {
+            return {
+              valid: true,
+              tense: "Past Continuous",
+              match: pastContMatch[0]
+            };
+          }
+        }
+
+        // -----------------------------------------------------------------
+        // B. CHECAGEM DE PRESENT PERFECT: have/has/haven't/hasn't/'ve/'s + (-adv-) + particípio
+        // -----------------------------------------------------------------
+        const presPerfRegex = new RegExp(
+          `(?:\\b(?:have|has|haven't|hasn't)\\b|(?:\\b(?:i|you|we|they)'ve|\\b(?:he|she|it|that|there|what|who)'s))(?:\\s+${OPTIONAL_ADVERBS}){0,2}\\s+([a-z]{2,})\\b`,
+          "i"
+        );
+        const presPerfMatch = cleaned.match(presPerfRegex);
+        if (presPerfMatch) {
+          const candidateParticiple = presPerfMatch[1];
+          if (isParticipleWord(candidateParticiple)) {
+            return {
+              valid: true,
+              tense: "Present Perfect",
+              match: presPerfMatch[0]
+            };
+          }
+        }
+
+        // Também verifica perguntas invertidas no Present Perfect: Have/Has + sujeito + (-adv-) + particípio
+        const presPerfQuestionRegex = new RegExp(
+          `\\b(have|has|haven't|hasn't)\\s+(?:i|you|we|they|he|she|it|anyone|someone|everyone|anybody|somebody|the\\s+[a-z0-9_-]+|[a-z0-9_-]+)(?:\\s+${OPTIONAL_ADVERBS}){0,2}\\s+([a-z]{2,})\\b`,
+          "i"
+        );
+        const presPerfQMatch = cleaned.match(presPerfQuestionRegex);
+        if (presPerfQMatch && isParticipleWord(presPerfQMatch[2])) {
+          return {
+            valid: true,
+            tense: "Present Perfect",
+            match: presPerfQMatch[0]
+          };
+        }
+
+        // -----------------------------------------------------------------
+        // C. CHECAGEM DE SIMPLE PAST
+        // -----------------------------------------------------------------
+
+        // C1. Auxiliar did / didn't / did not
+        const didRegex = /\b(did|didn't|did\s+not)\b(?:\s+[a-z0-9_'-]+)?\s+([a-z]{2,})\b/i;
+        const didMatch = cleaned.match(didRegex);
+        if (didMatch) {
+          return {
+            valid: true,
+            tense: "Simple Past",
+            match: didMatch[0]
+          };
+        }
+
+        // C2. Verbo to be no passado: was / were / wasn't / weren't (sem -ing, já tratado acima)
+        const wasWereRegex = /\b(was|were|wasn't|weren't)\b/i;
+        const wasWereMatch = cleaned.match(wasWereRegex);
+        if (wasWereMatch) {
+          return {
+            valid: true,
+            tense: "Simple Past",
+            match: wasWereMatch[0]
+          };
+        }
+
+        // C3. Verbos irregulares no Simple Past (ex: went, came, saw, wrote, ran, built, etc.)
+        // Evita falsos positivos de "read", "put", "set", "cut", "hit", "let", "shut", "split", "spread", "cost", "quit"
+        // quando precedidos imediatamente por "to " (infinitivo), "will/can/should/would/could/may/might/must " ou "a/an/the " (substantivo)
+        const tokenRegex = /\b[a-z]+(?:'[a-z]+)?\b/gi;
+        const tokens = [];
+        let m;
+        while ((m = tokenRegex.exec(cleaned)) !== null) {
+          tokens.push(m[0]);
+        }
+
+        const AMBIGUOUS_BASE_OR_NOUN = new Set([
+          "read", "put", "set", "cut", "hit", "let", "shut", "split", "spread", "cost", "quit", "left", "met"
+        ]);
+        const MODAL_OR_INFINITIVE_MARKERS = new Set([
+          "to", "will", "would", "can", "could", "should", "shall", "may", "might", "must", "don't", "doesn't", "do", "does"
+        ]);
+        const DETERMINERS = new Set(["a", "an", "the", "this", "that", "these", "those", "my", "your", "our", "their", "his", "her", "its"]);
+
+        for (let i = 0; i < tokens.length; i++) {
+          const wordLower = tokens[i].toLowerCase();
+          const prevWord = i > 0 ? tokens[i - 1].toLowerCase() : "";
+
+          if (IRREGULAR_SIMPLE_PAST.has(wordLower)) {
+            if (AMBIGUOUS_BASE_OR_NOUN.has(wordLower)) {
+              if (MODAL_OR_INFINITIVE_MARKERS.has(prevWord) || DETERMINERS.has(prevWord)) {
+                continue; // É infinitivo ("to set"), modal ("will put") ou substantivo ("the left")
+              }
+              if (i === 0 && wordLower !== "read") {
+                continue; // Imperativo no início da frase (ex: "Set the value...")
+              }
+            }
+            return {
+              valid: true,
+              tense: "Simple Past",
+              match: tokens[i]
+            };
+          }
+        }
+
+        // C4. Verbos regulares terminados em -ed
+        for (let i = 0; i < tokens.length; i++) {
+          const wordLower = tokens[i].toLowerCase();
+          const prevWord = i > 0 ? tokens[i - 1].toLowerCase() : "";
+
+          if (wordLower.length >= 4 && wordLower.endsWith("ed") && !NON_VERB_ED_WORDS.has(wordLower)) {
+            // Se vier logo após artigo ("the updated version", "an unexpected error"), geralmente é adjetivo participial, não verbo conjugado
+            if (DETERMINERS.has(prevWord)) {
+              continue;
+            }
+            // Se vier após "is / are / am / be / been / being / get / gets / getting" -> voz passiva no presente ou infinitivo passivo
+            if (["is", "are", "am", "be", "being", "get", "gets", "getting"].includes(prevWord)) {
+              continue;
+            }
+            return {
+              valid: true,
+              tense: "Simple Past",
+              match: tokens[i]
+            };
+          }
+        }
+
+        return {
+          valid: false,
+          reason: "Nenhuma estrutura válida de Simple Past, Present Perfect ou Past Continuous foi encontrada nesse trecho (ou o trecho contém apenas Present Simple / voz passiva no presente / adjetivos)."
+        };
+      }
+
+      /* -------------------------------------------------------------------
+       * 8. CONTROLE DO CICLO DE VIDA DA PARTIDA
+       * ------------------------------------------------------------------- */
+      function startGame() {
+        // Reseta estado
+        gameState.isPlaying = true;
+        gameState.score = 0;
+        gameState.secondsElapsed = 0;
+        gameState.foundHistory = [];
+        phraseInput.value = "";
+
+        hudScore.textContent = "0";
+        hudTimer.textContent = "00:00";
+
+        // Alterna telas
+        startScreen.classList.add("hidden");
+        gameoverScreen.classList.add("hidden");
+        gameScreen.classList.remove("hidden");
+        successToast.classList.add("hidden");
+
+        // Inicia cronômetro
+        if (gameState.timerInterval) clearInterval(gameState.timerInterval);
+        gameState.timerInterval = setInterval(() => {
+          gameState.secondsElapsed++;
+          hudTimer.textContent = formatTime(gameState.secondsElapsed);
+        }, 1000);
+
+        loadNextQuestion();
+      }
+
+      function showSuccessFeedback(tense, matchedSnippet) {
+        if (toastTimeout) clearTimeout(toastTimeout);
+        toastTitle.textContent = `✔ ${tense} detectado: "${matchedSnippet}"`;
+        toastDetail.textContent = "Excelente! Carregando uma nova pergunta do Stack Overflow...";
+        successToast.classList.remove("hidden");
+
+        toastTimeout = setTimeout(() => {
+          successToast.classList.add("hidden");
+        }, 3200);
+      }
+
+      function triggerGameOver(submittedText, reasonText) {
+        gameState.isPlaying = false;
+        if (gameState.timerInterval) {
+          clearInterval(gameState.timerInterval);
+          gameState.timerInterval = null;
+        }
+        successToast.classList.add("hidden");
+
+        // Preenche estatísticas
+        finalTime.textContent = formatTime(gameState.secondsElapsed);
+        finalScore.textContent = String(gameState.score);
+        gameoverReason.textContent = reasonText;
+        gameoverSubmitted.textContent = submittedText || "(campo vazio)";
+
+        // Renderiza histórico de frases encontradas
+        historyCountBadge.textContent = `${gameState.foundHistory.length} ${gameState.foundHistory.length === 1 ? "frase" : "frases"}`;
+        foundHistoryList.innerHTML = "";
+
+        if (gameState.foundHistory.length === 0) {
+          foundHistoryList.innerHTML = `
+            <div class="bg-[#1c1d1f] border border-[#3c3f46] rounded-xl p-4 text-center text-xs sm:text-sm text-slate-400">
+              Nenhuma frase foi validada antes do Game Over. Tente novamente!
+            </div>
+          `;
+        } else {
+          gameState.foundHistory.forEach((item, idx) => {
+            let badgeColors = "bg-emerald-500/15 text-emerald-300 border-emerald-500/30";
+            if (item.tense === "Present Perfect") {
+              badgeColors = "bg-sky-500/15 text-sky-300 border-sky-500/30";
+            } else if (item.tense === "Past Continuous") {
+              badgeColors = "bg-amber-500/15 text-amber-300 border-amber-500/30";
+            }
+
+            const card = document.createElement("div");
+            card.className = "bg-[#1c1d1f] border border-[#3c3f46] rounded-xl p-3.5 text-xs sm:text-sm";
+            card.innerHTML = `
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                <span class="font-mono text-xs text-slate-400">#${idx + 1} • Estrutura: <strong class="text-white">"${escapeHtml(item.match)}"</strong></span>
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-bold border ${badgeColors}">${escapeHtml(item.tense)}</span>
+              </div>
+              <p class="text-slate-300 leading-relaxed">"${escapeHtml(item.text)}"</p>
+            `;
+            foundHistoryList.appendChild(card);
+          });
+        }
+
+        // Alterna telas
+        gameScreen.classList.add("hidden");
+        gameoverScreen.classList.remove("hidden");
+      }
+
+      function handleVerifySubmit(event) {
+        event.preventDefault();
+        if (!gameState.isPlaying) return;
+
+        const rawInput = phraseInput.value.trim();
+
+        // 1. Checa se o campo está vazio
+        if (!rawInput) {
+          triggerGameOver("", "Você enviou o campo vazio! É obrigatório colar uma frase retirada da página exibida.");
+          return;
+        }
+
+        // 2. Checa se o trecho colado realmente pertence ao texto da página atual
+        const normalizedInput = normalizeText(rawInput);
+        if (!gameState.currentPlainText.includes(normalizedInput)) {
+          triggerGameOver(
+            rawInput,
+            "O trecho colado NÃO foi encontrado na página atual do Stack Overflow. Você deve copiar a frase diretamente do texto da pergunta exibida."
+          );
+          return;
+        }
+
+        // 3. Analisa se o trecho possui Simple Past, Present Perfect ou Past Continuous
+        const analysis = analyzeEnglishTense(rawInput);
+        if (!analysis.valid) {
+          triggerGameOver(rawInput, analysis.reason);
+          return;
+        }
+
+        // 4. Sucesso! Incrementa pontos, salva no histórico, limpa input e carrega próxima página
+        gameState.score++;
+        hudScore.textContent = String(gameState.score);
+        gameState.foundHistory.push({
+          text: rawInput,
+          tense: analysis.tense,
+          match: analysis.match
+        });
+
+        phraseInput.value = "";
+        showSuccessFeedback(analysis.tense, analysis.match);
+        loadNextQuestion();
+      }
+
+      /* -------------------------------------------------------------------
+       * 9. EVENT LISTENERS
+       * ------------------------------------------------------------------- */
+      btnStartGame.addEventListener("click", startGame);
+      btnPlayAgain.addEventListener("click", startGame);
+      btnSkipPage.addEventListener("click", () => {
+        if (gameState.isPlaying) {
+          phraseInput.value = "";
+          loadNextQuestion();
+        }
+      });
+      verifyForm.addEventListener("submit", handleVerifySubmit);
+    })();
+  </script>
+</body>
+</html>
