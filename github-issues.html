@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GitHub Issue Reader — Inglês Instrumental (ADS)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #0d1117;
+      color: #e6edf3;
+      overflow-x: hidden;
+    }
+
+    code, pre, .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Estilização estilo GitHub Markdown */
+    .gh-markdown p {
+      margin-bottom: 0.95rem;
+      line-height: 1.68;
+      color: #e6edf3;
+      font-size: 0.96rem;
+    }
+
+    .gh-markdown h3 {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #8b949e;
+      margin-top: 1.15rem;
+      margin-bottom: 0.45rem;
+      padding-bottom: 0.25rem;
+      border-bottom: 1px solid #21262d;
+    }
+
+    .gh-markdown h3:first-child {
+      margin-top: 0;
+    }
+
+    .gh-markdown pre {
+      background-color: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 0.5rem;
+      padding: 0.75rem 0.95rem;
+      margin: 0.75rem 0;
+      overflow-x: auto;
+      font-size: 0.82rem;
+      color: #c9d1d9;
+    }
+
+    .gh-markdown code:not(pre code) {
+      background-color: rgba(110, 118, 129, 0.25);
+      color: #79c0ff;
+      padding: 0.12rem 0.38rem;
+      border-radius: 0.3rem;
+      font-size: 0.86em;
+    }
+
+    .gh-markdown ul, .gh-markdown ol {
+      margin-left: 1.35rem;
+      margin-bottom: 0.95rem;
+      color: #e6edf3;
+      font-size: 0.94rem;
+      line-height: 1.65;
+    }
+
+    .gh-markdown ul {
+      list-style-type: disc;
+    }
+
+    .gh-markdown ol {
+      list-style-type: decimal;
+    }
+
+    .gh-markdown li {
+      margin-bottom: 0.3rem;
+    }
+
+    .gh-markdown table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.75rem 0 1rem 0;
+      font-size: 0.84rem;
+    }
+
+    .gh-markdown th, .gh-markdown td {
+      border: 1px solid #30363d;
+      padding: 0.45rem 0.7rem;
+      text-align: left;
+    }
+
+    .gh-markdown th {
+      background-color: #161b22;
+      color: #8b949e;
+      font-weight: 600;
+    }
+
+    /* Scrollbar discreta */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0d1117;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #30363d;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #484f58;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-blue-500/30 selection:text-blue-200">
+
+  <!-- ===================================================================== -->
+  <!-- HEADER GLOBAL ESTILO GITHUB                                           -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-30 bg-[#161b22]/95 backdrop-blur border-b border-[#30363d]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Logo & Título -->
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-[#21262d] border border-[#30363d] flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5 text-white" viewBox="0 0 16 16" fill="currentColor">
+            <path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-sm sm:text-base text-white tracking-tight">GitHub Issue Reader</span>
+            <span class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+              36 Issues
+            </span>
+          </div>
+          <p class="text-xs text-[#8b949e] hidden sm:block">
+            Inglês Instrumental (ADS) • Leitura Técnica de Relatos de Bugs
+          </p>
+        </div>
+      </div>
+
+      <!-- Controles de Navegação Rápida -->
+      <div class="flex items-center gap-2 sm:gap-3 ml-auto sm:ml-0">
+        <a href="https://www.linguee.com.br/" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-[#0d1117] hover:bg-[#21262d] border border-[#30363d] text-xs sm:text-sm font-semibold text-sky-400 transition flex items-center gap-1.5" title="Abrir dicionário Linguee em nova aba">
+          <span>Linguee</span>
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+          </svg>
+        </a>
+
+        <button id="btn-random-issue" type="button" class="px-3.5 py-2 rounded-xl bg-[#238636] hover:bg-[#2ea043] text-xs sm:text-sm font-bold text-white transition flex items-center gap-1.5 cursor-pointer" title="Sortear uma issue aleatória">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+          </svg>
+          <span>Sortear Issue</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- CONTEÚDO PRINCIPAL (SIDEBAR DE ISSUES + LEITURA DA ISSUE)             -->
+  <!-- ===================================================================== -->
+  <div class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+    <!-- COLUNA ESQUERDA: LISTA DE ISSUES (4 COLUNAS NO DESKTOP) -->
+    <aside class="lg:col-span-4 bg-[#161b22] border border-[#30363d] rounded-2xl overflow-hidden flex flex-col lg:max-h-[calc(100vh-6.2rem)] lg:sticky lg:top-20">
+      <!-- Barra de Filtro por Repositório e Busca -->
+      <div class="p-3.5 border-b border-[#30363d] space-y-2.5 bg-[#0d1117]/50">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-[#8b949e]">Repositório & Lista (36)</span>
+          <span id="sidebar-counter" class="text-[11px] font-mono text-[#8b949e]">1 / 36</span>
+        </div>
+
+        <select id="filter-repo" class="w-full bg-[#0d1117] border border-[#30363d] focus:border-blue-500 rounded-xl px-3 py-2 text-xs text-white outline-none">
+          <option value="ALL">Todos os Repositórios (36)</option>
+        </select>
+
+        <input
+          id="search-issue"
+          type="text"
+          placeholder="Buscar por #número ou palavra-chave..."
+          class="w-full bg-[#0d1117] border border-[#30363d] focus:border-blue-500 rounded-xl px-3 py-2 text-xs text-white placeholder-[#484f58] outline-none"
+        />
+      </div>
+
+      <!-- Lista Rolável de Issues -->
+      <div id="issues-list" class="divide-y divide-[#21262d] overflow-y-auto max-h-72 lg:max-h-none flex-1">
+        <!-- Preenchido via JS -->
+      </div>
+    </aside>
+
+    <!-- COLUNA DIREITA: LEITURA DA ISSUE (8 COLUNAS) -->
+    <main class="lg:col-span-8 space-y-4">
+
+      <!-- Guia Rápido das 3 Perguntas de Leitura (Sem caixas de texto) -->
+      <div class="bg-[#161b22] border border-[#30363d] rounded-2xl px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-[#8b949e]">
+        <span class="font-bold text-slate-200 shrink-0">Pontos de leitura:</span>
+        <div class="flex flex-wrap gap-x-4 gap-y-1">
+          <span><strong class="text-sky-400">1.</strong> O que já tentou fazer?</span>
+          <span><strong class="text-amber-400">2.</strong> O que estava acontecendo no bug?</span>
+          <span><strong class="text-emerald-400">3.</strong> Quando começou / o que mudou antes?</span>
+        </div>
+      </div>
+
+      <!-- CARD: VISUALIZADOR DA GITHUB ISSUE -->
+      <article class="bg-[#161b22] border border-[#30363d] rounded-2xl overflow-hidden shadow-xl">
+        <!-- Cabeçalho da Issue -->
+        <div class="p-5 sm:p-6 border-b border-[#30363d] bg-[#0d1117]/40">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="issue-repo-badge" class="font-mono text-xs px-2.5 py-0.5 rounded-full bg-[#21262d] border border-[#30363d] text-sky-400 font-semibold">
+                microsoft/vscode
+              </span>
+              <span id="issue-number-badge" class="font-mono text-xs font-bold text-slate-300">#1001</span>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <button id="btn-prev-issue" type="button" class="px-3 py-1.5 rounded-lg bg-[#21262d] hover:bg-[#30363d] border border-[#30363d] text-xs font-semibold text-slate-300 cursor-pointer">
+                ← Anterior
+              </button>
+              <button id="btn-next-issue" type="button" class="px-3 py-1.5 rounded-lg bg-[#21262d] hover:bg-[#30363d] border border-[#30363d] text-xs font-semibold text-slate-300 cursor-pointer">
+                Próxima →
+              </button>
+            </div>
+          </div>
+
+          <h1 id="issue-title" class="text-lg sm:text-xl font-bold text-white leading-snug mb-3">
+            Título da Issue
+          </h1>
+
+          <div class="flex flex-wrap items-center gap-2 text-xs text-[#8b949e]">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#238636]/20 text-emerald-400 border border-emerald-500/30 font-semibold">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="currentColor">
+                <path d="M8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z"/>
+                <path d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0ZM1.5 8a6.5 6.5 0 1 0 13 0 6.5 6.5 0 0 0-13 0Z"/>
+              </svg>
+              Open
+            </span>
+            <span><strong id="issue-author" class="text-slate-300">dev_user</strong> opened this bug report</span>
+            <span class="text-[#30363d]">•</span>
+            <div id="issue-labels" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+
+        <!-- Corpo da Issue -->
+        <div class="p-5 sm:p-7">
+          <div id="issue-body" class="gh-markdown"></div>
+        </div>
+      </article>
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- BANCO DE 36 GITHUB ISSUES + LÓGICA DE NAVEGAÇÃO                       -->
+  <!-- ===================================================================== -->
+  <script>
+    (function () {
+      "use strict";
+
+      /* -------------------------------------------------------------------
+       * 1. BANCO CURADO COM 36 GITHUB ISSUES REALISTAS DE REPOSITÓRIOS DE TI
+       * ------------------------------------------------------------------- */
+      const CURATED_ISSUES = [
+        {
+          id: 1001,
+          repo: "microsoft/vscode",
+          author: "alex_ts",
+          labels: ["bug", "typescript", "extension-host", "freeze"],
+          title: "TypeScript IntelliSense freezes completely and TSServer crashes with OOM on large monorepos",
+          body: `
+            <h3>System &amp; Environment</h3>
+            <ul>
+              <li><strong>VS Code Version:</strong> 1.96.2 (Universal)</li>
+              <li><strong>OS Version:</strong> macOS Sonoma 14.6.1 (Apple M2 Pro, 16 GB RAM)</li>
+              <li><strong>TypeScript Version:</strong> 5.7.2 (workspace version)</li>
+            </ul>
+            <h3>Context &amp; When It Started</h3>
+            <p>Our frontend team works on a Turborepo monorepo containing 14 packages and roughly 1,800 TypeScript files. Everything worked smoothly until yesterday morning, when we upgraded VS Code to version 1.96.2 and bumped our shared UI library dependencies.</p>
+            <h3>Description of the Bug</h3>
+            <p>This afternoon, while I was editing a complex generic hook inside <code>packages/checkout/usePaymentFlow.ts</code>, autocomplete suggestions stopped appearing, hover tooltips got stuck on <em>"Loading..."</em>, and CPU usage spiked to 100% on a single core before the language server crashed.</p>
+            <h3>Steps to Reproduce</h3>
+            <ol>
+              <li>Open a multi-package TypeScript monorepo with project references enabled.</li>
+              <li>Modify an exported interface in a core package and switch to a consumer React component.</li>
+              <li>Trigger IntelliSense (<code>Ctrl+Space</code>) while importing components from the updated package.</li>
+            </ol>
+            <h3>Relevant Logs</h3>
+            <pre><code>[Info  - 14:21:58] Using tsserver from: /Users/alex/repo/node_modules/typescript/lib/tsserver.js
+[Error - 14:22:10] TSServer exited with code 134 (FATAL ERROR: Reached heap limit Allocation failed - JavaScript heap out of memory)
+[Info  - 14:22:11] Restarting TSServer automatically (attempt 1 of 5)...</code></pre>
+            <h3>Troubleshooting Already Performed</h3>
+            <ul>
+              <li>I have already disabled all third-party extensions using <code>--disable-extensions</code> and restarted the extension host.</li>
+              <li>I have increased <code>typescript.tsserver.maxTsServerMemory</code> from 3072 to 6144 MB in User Settings.</li>
+              <li>I have deleted all <code>tsconfig.tsbuildinfo</code> cache files and rebuilt the project from scratch, yet the freeze still happens within ten minutes of coding.</li>
+            </ul>
+          `
+        },
+        {
+          id: 1002,
+          repo: "spring-projects/spring-boot",
+          author: "mariana_java",
+          labels: ["type: bug", "status: waiting-for-triage", "theme: startup"],
+          title: "ApplicationContext fails to start with BeanCurrentlyInCreationException after upgrading from 3.2 to 3.4",
+          body: `
+            <h3>Environment Details</h3>
+            <ul>
+              <li><strong>Spring Boot:</strong> 3.4.1 (migrated from 3.2.8)</li>
+              <li><strong>Java / JDK:</strong> Eclipse Temurin 21.0.5+11</li>
+              <li><strong>Build Tool:</strong> Apache Maven 3.9.9</li>
+            </ul>
+            <h3>Background</h3>
+            <p>Our backend squad migrated the authentication and billing microservices from Spring Boot 3.2.8 to 3.4.1 last Friday afternoon. Prior to this upgrade, the application started in under 6 seconds and passed all 320 integration tests.</p>
+            <h3>What Was Happening</h3>
+            <p>Yesterday morning, while the Jenkins CI pipeline was running our integration test suite with Testcontainers (PostgreSQL + Redis), the Spring <code>ApplicationContext</code> suddenly aborted during startup and threw a circular dependency error between <code>SecurityConfig</code> and <code>JwtTokenService</code>.</p>
+            <h3>Expected vs. Actual Behavior</h3>
+            <p><strong>Expected:</strong> The context should initialize cleanly just as it did in Spring Boot 3.2 without requiring structural bean changes.<br/>
+            <strong>Actual:</strong> Bean instantiation fails immediately on boot with the stack trace below.</p>
+            <pre><code>org.springframework.beans.factory.UnsatisfiedDependencyException: Error creating bean with name 'securityFilterChain':
+Unsatisfied dependency expressed through method 'securityFilterChain' parameter 1:
+Caused by: org.springframework.beans.factory.BeanCurrentlyInCreationException: Error creating bean with name 'jwtTokenService':
+Requested bean is currently in creation: Is there an unresolvable circular reference?</code></pre>
+            <h3>What I Have Tried</h3>
+            <p>I have carefully reviewed the Spring Boot 3.3 and 3.4 migration guides, cleaned the local <code>~/.m2</code> repository, and verified that <code>spring.main.allow-circular-references</code> is not explicitly overridden in <code>application.yml</code>, yet the startup failure persists.</p>
+          `
+        },
+        {
+          id: 1003,
+          repo: "facebook/react",
+          author: "lucas_frontend",
+          labels: ["Type: Bug", "Component: Hooks", "Status: Unconfirmed"],
+          title: "useEffect cleanup runs prematurely and aborts in-flight fetch during nested route transition",
+          body: `
+            <h3>Environment</h3>
+            <ul>
+              <li><strong>React / React DOM:</strong> 19.0.0</li>
+              <li><strong>Router:</strong> react-router-dom 7.1.1</li>
+              <li><strong>Browser:</strong> Google Chrome 131.0.6778.109 (Windows 11)</li>
+            </ul>
+            <h3>Timeline</h3>
+            <p>Three days ago, we updated React Router to v7 and migrated our checkout wizard to React 19 in our customer dashboard. Before that deployment, multi-step form submissions completed reliably.</p>
+            <h3>Bug Scenario</h3>
+            <p>Earlier today, while a QA analyst was submitting the payment confirmation form on a throttled 3G connection, the parent layout component unmounted and remounted mid-request, triggering the <code>AbortController</code> inside our <code>useEffect</code> cleanup and canceling the active POST request.</p>
+            <pre><code>useEffect(() => {
+  const controller = new AbortController();
+  submitOrder(payload, { signal: controller.signal });
+  return () => controller.abort(); // Triggered unexpectedly before navigation finishes
+}, [orderId]);</code></pre>
+            <h3>Steps Already Taken</h3>
+            <p>We have already tested the exact same checkout flow with <code>&lt;StrictMode&gt;</code> completely removed from <code>main.tsx</code>, and we have also inspected the React DevTools Profiler flamegraph to confirm no parent state changed during submission.</p>
+          `
+        },
+        {
+          id: 1004,
+          repo: "docker/compose",
+          author: "carlos_devops",
+          labels: ["kind/bug", "area/networking", "os/linux"],
+          title: "Backend container loses internal DNS resolution to PostgreSQL service after host sleep/resume",
+          body: `
+            <h3>Host &amp; Engine Info</h3>
+            <ul>
+              <li><strong>Docker Compose Version:</strong> v2.31.0</li>
+              <li><strong>Docker Engine:</strong> 27.4.0</li>
+              <li><strong>OS:</strong> Ubuntu 24.04.1 LTS (Kernel 6.8.0-49-generic)</li>
+            </ul>
+            <h3>When the Issue Started</h3>
+            <p>I installed Docker Engine 27.4 and Docker Compose v2.31 on my Linux workstation two days ago after wiping my previous configuration. With the older 26.x release, containers recovered network connectivity seamlessly after waking from suspend.</p>
+            <h3>Incident Details</h3>
+            <p>This morning, after waking my laptop from sleep, while the Django backend container was executing database migrations against the <code>db</code> service, it suddenly lost DNS resolution for the internal bridge network and crashed.</p>
+            <pre><code>django.db.utils.OperationalError: could not translate host name "db" to address: Temporary failure in name resolution
+Container app-backend-1 exited with code 1</code></pre>
+            <h3>Steps to Reproduce</h3>
+            <ol>
+              <li>Start a multi-container stack with <code>docker compose up -d</code> using a default user-defined bridge network.</li>
+              <li>Suspend the Linux host machine for at least 15 minutes and wake it up.</li>
+              <li>Run a database query or migration inside the application container targeting the service hostname.</li>
+            </ol>
+            <h3>Attempted Fixes</h3>
+            <p>I have pruned all unused Docker networks, verified <code>/etc/resolv.conf</code> inside the container (<code>127.0.0.11</code>), and rebuilt the images with <code>--no-cache</code>, but DNS resolution still breaks until I run <code>docker compose restart</code>.</p>
+          `
+        },
+        {
+          id: 1005,
+          repo: "dbeaver/dbeaver",
+          author: "ana_dba",
+          labels: ["bug", "x:postgresql", "performance", "memory"],
+          title: "UI freezes completely and JVM consumes 4 GB RAM when exporting large PostgreSQL result set to CSV",
+          body: `
+            <h3>System Configuration</h3>
+            <ul>
+              <li><strong>DBeaver Version:</strong> Community Edition 24.3.0</li>
+              <li><strong>OS:</strong> Windows 11 Pro 23H2 (32 GB RAM)</li>
+              <li><strong>Database Driver:</strong> PostgreSQL JDBC 42.7.4</li>
+            </ul>
+            <h3>Recent Environment Changes</h3>
+            <p>Last week, our DBA team enabled mandatory SSL (<code>sslmode=require</code>) on the staging PostgreSQL 16 cluster and rotated the server certificates.</p>
+            <h3>What Happened</h3>
+            <p>Earlier today, while I was exporting a 250,000-row audit report query to a local CSV file with default fetch size settings, the progress bar froze at 62%, the entire UI became unresponsive, and JVM heap memory climbed past 4 GB.</p>
+            <pre><code>!ENTRY org.jkiss.dbeaver.model 4 0 2026-12-03 11:14:29.882
+!MESSAGE Error executing data transfer
+!STACK 0
+java.lang.OutOfMemoryError: Java heap space</code></pre>
+            <h3>Troubleshooting Performed</h3>
+            <ul>
+              <li>I have already increased <code>-Xmx</code> from 2048m to 4096m inside <code>dbeaver.ini</code>.</li>
+              <li>I have disabled auto-commit and lowered the result-set fetch size to 5,000 rows, however the export wizard still locks up before finishing.</li>
+            </ul>
+          `
+        },
+        {
+          id: 1006,
+          repo: "vercel/next.js",
+          author: "pedro_web",
+          labels: ["bug", "area: App Router", "Server Actions"],
+          title: "Server Actions fail with 500 Origin header mismatch behind Nginx reverse proxy",
+          body: `
+            <h3>Environment</h3>
+            <ul>
+              <li><strong>Next.js Version:</strong> 15.1.0</li>
+              <li><strong>Node.js Version:</strong> v22.11.0</li>
+              <li><strong>Deployment Target:</strong> Self-hosted Docker behind Nginx 1.26</li>
+            </ul>
+            <h3>Timeline</h3>
+            <p>We deployed the new Next.js 15 storefront to our staging and production VPS clusters yesterday evening, replacing an older Pages Router build.</p>
+            <h3>Bug Scenario</h3>
+            <p>This morning, when customers were adding items to their shopping carts on mobile browsers, every Server Action POST request returned a 500 Internal Server Error and logged an Origin header mismatch on the server.</p>
+            <pre><code>Error: Invalid Server Actions request.
+'x-forwarded-host' header with value 'store.example.com' does not match 'origin' header with value 'localhost:3000' from a forwarded Server Actions request.</code></pre>
+            <h3>Verification &amp; Attempts</h3>
+            <p>We have already added <code>experimental.serverActions.allowedOrigins: ['store.example.com']</code> in <code>next.config.mjs</code> and verified that Nginx passes <code>Host</code> and <code>X-Forwarded-Proto</code>, yet internal container calls still rewrite the host header.</p>
+          `
+        },
+        {
+          id: 1007,
+          repo: "nodejs/node",
+          author: "rafael_js",
+          labels: ["fs", "confirmed-bug", "windows"],
+          title: "fs.watch emits duplicate rename and change events per single file save on Windows 11",
+          body: `
+            <h3>Version &amp; Platform</h3>
+            <ul>
+              <li><strong>Node.js Version:</strong> v22.12.0</li>
+              <li><strong>OS:</strong> Microsoft Windows 11 Enterprise 10.0.22631</li>
+              <li><strong>Subsystem:</strong> <code>fs</code> (<code>ReadDirectoryChangesW</code>)</li>
+            </ul>
+            <h3>Context</h3>
+            <p>Our internal CLI build tool switched from Node 20.18 LTS to Node 22.12 LTS on Monday morning across all developer laptops.</p>
+            <h3>Observed Behavior</h3>
+            <p>While the custom bundler was watching the <code>src/</code> directory for TypeScript edits, saving a single file in VS Code triggered three consecutive <code>rename</code> events within 4 milliseconds, causing overlapping builds and file-lock collisions.</p>
+            <pre><code>const watcher = fs.watch('./src', { recursive: true }, (eventType, filename) => {
+  console.log(Date.now(), eventType, filename);
+});
+// Output on single Ctrl+S:
+// 1733238101102 rename components/Button.tsx
+// 1733238101104 rename components/Button.tsx
+// 1733238101105 change components/Button.tsx</code></pre>
+            <h3>Investigation Done</h3>
+            <p>I have reproduced this exact event sequence on two separate Windows 11 machines with Windows Defender real-time protection disabled and atomic-save turned off in the editor.</p>
+          `
+        },
+        {
+          id: 1008,
+          repo: "git/git",
+          author: "camila_git",
+          labels: ["bug", "credential-helper", "windows"],
+          title: "git push hangs indefinitely without prompting when HTTPS Personal Access Token expires",
+          body: `
+            <h3>Environment</h3>
+            <ul>
+              <li><strong>Git Version:</strong> 2.47.1.windows.1</li>
+              <li><strong>Credential Helper:</strong> Git Credential Manager (GCM) 2.6.0</li>
+              <li><strong>OS:</strong> Windows 11 Pro</li>
+            </ul>
+            <h3>Recent Change</h3>
+            <p>I revoked and rotated my GitHub Personal Access Token (classic) an hour ago because its 90-day expiration window ended today.</p>
+            <h3>What Happened</h3>
+            <p>Ten minutes later, while I was pushing an urgent hotfix branch to <code>origin</code> from PowerShell, Git hung silently after <code>Enumerating objects</code> without opening the browser OAuth prompt or asking for a new token in the terminal.</p>
+            <pre><code>$ GIT_TRACE=1 git push origin hotfix/payment-retry
+15:04:11.204112 git.c:460 trace: built-in: git push origin hotfix/payment-retry
+15:04:11.418902 run-command.c:655 trace: run_command: 'git credential-manager get'
+# Hangs indefinitely here</code></pre>
+            <h3>Troubleshooting</h3>
+            <p>I have manually deleted the <code>git:https://github.com</code> entry from Windows Credential Manager and unset <code>credential.helper</code> locally, yet the global config still stalls on GCM.</p>
+          `
+        },
+        {
+          id: 1009,
+          repo: "flutter/flutter",
+          author: "bruno_mobile",
+          labels: ["platform-android", "p: webview_flutter", "bug"],
+          title: "Android WebView soft keyboard covers bottom form inputs after targeting API 35 (Android 15)",
+          body: `
+            <h3>Environment</h3>
+            <ul>
+              <li><strong>Flutter SDK:</strong> 3.27.0 (stable)</li>
+              <li><strong>Package:</strong> <code>webview_flutter: ^4.10.0</code></li>
+              <li><strong>Device:</strong> Google Pixel 7 (Android 15, API 35)</li>
+            </ul>
+            <h3>Change History</h3>
+            <p>Last Tuesday, we updated <code>compileSdkVersion</code> and <code>targetSdkVersion</code> to 35 in <code>android/app/build.gradle</code> to comply with Google Play policy updates.</p>
+            <h3>Bug Scenario</h3>
+            <p>Yesterday during QA testing, while a tester was typing her corporate email and password inside our OAuth login WebView, the Android soft keyboard slid up over the password field and completely hid the submit button without scrolling the page.</p>
+            <h3>What We Have Tried</h3>
+            <p>We have already tested <code>android:windowSoftInputMode="adjustResize"</code> in <code>AndroidManifest.xml</code> and wrapped the <code>WebViewWidget</code> inside a <code>SafeArea</code>, but Android 15 edge-to-edge insets still prevent viewport resizing.</p>
+          `
+        },
+        {
+          id: 1010,
+          repo: "tailwindlabs/tailwindcss",
+          author: "juliana_css",
+          labels: ["bug", "v4", "vite"],
+          title: "Dynamic grid-cols utility classes are omitted from production CSS bundle in v4",
+          body: `
+            <h3>Environment</h3>
+            <ul>
+              <li><strong>Tailwind CSS:</strong> v4.0.0-beta.7</li>
+              <li><strong>Bundler:</strong> Vite 6.0.2 with <code>@tailwindcss/vite</code></li>
+              <li><strong>Framework:</strong> React 18.3</li>
+            </ul>
+            <h3>Context</h3>
+            <p>We migrated our internal component library from Tailwind CSS v3.4 to v4 yesterday afternoon, replacing <code>tailwind.config.js</code> with the new CSS-first <code>@theme</code> directive.</p>
+            <h3>What Happened</h3>
+            <p>While the GitHub Actions runner was building the production static assets, Tailwind omitted several <code>grid-cols-12</code> and <code>col-span-4</code> classes referenced inside a shared layout package located one directory above the app root.</p>
+            <pre><code>/* Expected in dist/assets/index.css, but missing in production build: */
+.grid-cols-12 {
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+}</code></pre>
+            <h3>Steps Taken</h3>
+            <p>I have added explicit <code>@source "../../packages/ui/src";</code> rules to <code>app.css</code> and cleared the <code>node_modules/.vite</code> cache, but the production stylesheet still misses those layout rules.</p>
+          `
+        },
+        {
+          id: 1011,
+          repo: "microsoft/vscode",
+          author: "fernando_py",
+          labels: ["bug", "terminal", "linux", "python"],
+          title: "Integrated terminal ignores ~/.bashrc PATH exports after upgrading to Ubuntu 24.04",
+          body: `
+            <h3>Environment</h3>
+            <ul>
+              <li><strong>VS Code:</strong> 1.96.1 (deb package)</li>
+              <li><strong>OS:</strong> Ubuntu 24.04.1 LTS (GNOME 46, Wayland)</li>
+              <li><strong>Shell:</strong> <code>/bin/bash</code> 5.2.21</li>
+            </ul>
+            <h3>System Change</h3>
+            <p>I upgraded my development workstation from Ubuntu 22.04 to 24.04 LTS over the weekend using <code>do-release-upgrade</code>.</p>
+            <h3>Bug Description</h3>
+            <p>This morning, while I was running <code>pytest</code> inside the VS Code integrated terminal, bash reported <code>poetry: command not found</code> even though the exact same command works fine in GNOME Terminal.</p>
+            <pre><code>$ echo $PATH
+/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+# Missing ~/.local/bin and ~/.pyenv/shims defined in ~/.bashrc</code></pre>
+            <h3>What I Have Done</h3>
+            <p>I have verified that <code>~/.bashrc</code> exports <code>~/.local/bin</code> properly, reinstalled the Python extension, and toggled <code>terminal.integrated.inheritEnv</code>, yet VS Code still spawns a stripped environment.</p>
+          `
+        },
+        {
+          id: 1012,
+          repo: "spring-projects/spring-boot",
+          author: "gabriel_sec",
+          labels: ["type: bug", "security", "oauth2"],
+          title: "OAuth2 Resource Server intermittently rejects valid JWT tokens with 401 after cluster migration",
+          body: `
+            <h3>Environment</h3>
+            <ul>
+              <li><strong>Spring Boot:</strong> 3.3.5</li>
+              <li><strong>Spring Security:</strong> 6.3.4</li>
+              <li><strong>Identity Provider:</strong> Keycloak 26.0.5</li>
+            </ul>
+            <h3>Origin of the Issue</h3>
+            <p>Our infrastructure team moved the Keycloak identity provider to a new Kubernetes cluster in another availability zone last Wednesday night.</p>
+            <h3>Incident Details</h3>
+            <p>During yesterday's lunch peak, while mobile clients were refreshing their short-lived access tokens, our Spring Boot API gateway rejected roughly 8% of incoming requests with <code>401 Unauthorized</code> (<code>JwtValidationException: Jwt used before issuedAt</code>).</p>
+            <pre><code>WWW-Authenticate: Bearer error="invalid_token",
+error_description="An error occurred while attempting to decode the Jwt: Jwt used before 2026-12-03T15:10:02Z"</code></pre>
+            <h3>Attempted Solutions</h3>
+            <p>We have synchronized <code>chrony</code> NTP daemons across all Kubernetes worker nodes and verified that system clocks differ by less than 40 milliseconds, yet occasional token validation errors continue.</p>
+          `
+        },
+        {
+          id: 1013,
+          repo: "postgres/postgres",
+          author: "rodrigo_sql",
+          labels: ["bug", "replication", "wal", "performance"],
+          title: "Logical replication apply worker lags behind and accumulates 18 GB WAL during nightly batch UPDATE",
+          body: `
+            <h3>Database Environment</h3>
+            <ul>
+              <li><strong>PostgreSQL Version:</strong> 16.4 (Debian 16.4-1.pgdg120+1)</li>
+              <li><strong>Hardware:</strong> 8 vCPU, 32 GB RAM, NVMe SSD</li>
+              <li><strong>Replication Mode:</strong> Logical Replication (pub/sub)</li>
+            </ul>
+            <h3>Recent Modification</h3>
+            <p>We added a new read-only analytics replica subscriber four days ago to offload heavy BI queries from the primary transactional database.</p>
+            <h3>What Was Happening</h3>
+            <p>Last night at 02:00 AM, while a scheduled maintenance cron job was updating two million rows in the <code>customer_loyalty_points</code> table inside a single transaction, logical replication lag grew to 18 GB of retained WAL segments and triggered disk space alerts.</p>
+            <pre><code>SELECT slot_name, pg_size_pretty(pg_wal_lsn_diff(pg_current_wal_lsn(), restart_lsn)) AS lag
+FROM pg_replication_slots;
+-- analytics_sub_slot | 18 GB</code></pre>
+            <h3>Steps Already Performed</h3>
+            <p>I have increased <code>max_wal_senders</code> to 16, raised <code>logical_decoding_work_mem</code> to 256MB, and verified that the subscriber table has a primary key, but the apply worker still bottlenecks on large batch updates.</p>
+          `
+        },
+        {
+          id: 1014,
+          repo: "facebook/react",
+          author: "bianca_ui",
+          labels: ["Type: Bug", "Component: Suspense", "Transitions"],
+          title: "Suspense fallback flickers on already-resolved tabs when switching rapidly with useTransition",
+          body: `
+            <h3>Environment</h3>
+            <ul>
+              <li><strong>React:</strong> 18.3.1</li>
+              <li><strong>Data Fetching:</strong> TanStack Query v5.61 (<code>useSuspenseQuery</code>)</li>
+              <li><strong>Browser:</strong> Firefox 133.0 &amp; Chrome 131</li>
+            </ul>
+            <h3>Background</h3>
+            <p>We refactored our account settings dashboard to use nested <code>&lt;Suspense&gt;</code> boundaries and tab-based lazy loading on Thursday afternoon.</p>
+            <h3>Observed Bug</h3>
+            <p>While I was switching rapidly between the <em>Billing History</em> and <em>API Keys</em> tabs, the gray skeleton fallback flashed for 200ms even though both tabs had already finished fetching and were cached in memory.</p>
+            <h3>What I Have Tried</h3>
+            <p>I have wrapped the <code>setActiveTab(nextTab)</code> state setter inside <code>startTransition</code> and verified that cache <code>staleTime</code> is set to 5 minutes, however the fallback still appears briefly on every third click.</p>
+          `
+        },
+        {
+          id: 1015,
+          repo: "kubernetes/kubernetes",
+          author: "tiago_cloud",
+          labels: ["kind/bug", "sig/network", "area/dns"],
+          title: "CoreDNS pods enter CrashLoopBackOff on newly scaled worker nodes due to readiness probe timeout",
+          body: `
+            <h3>Cluster Information</h3>
+            <ul>
+              <li><strong>Kubernetes Version:</strong> v1.31.2-eks</li>
+              <li><strong>CNI Plugin:</strong> Amazon VPC CNI v1.18.5</li>
+              <li><strong>CoreDNS Version:</strong> v1.11.3</li>
+            </ul>
+            <h3>Timeline</h3>
+            <p>We enabled Cluster Autoscaler on our AWS EKS production node group two weeks ago to handle weekend traffic spikes automatically.</p>
+            <h3>Failure Scenario</h3>
+            <p>Yesterday at 18:05 UTC, while Kubernetes was provisioning five new <code>m6i.large</code> EC2 worker nodes during a flash sale, the newly scheduled CoreDNS pods crashed repeatedly with connection refused errors on port 8080.</p>
+            <pre><code>Warning  Unhealthy  18:06:12  kubelet  Readiness probe failed: Get "http://10.24.81.19:8080/health": dial tcp 10.24.81.19:8080: connect: connection refused
+Warning  BackOff    18:06:45  kubelet  Back-off restarting failed container coredns</code></pre>
+            <h3>Actions Taken</h3>
+            <p>We have audited the VPC CNI security group rules, checked ENI IP allocation limits per node, and restarted the CoreDNS deployment, but newly autoscaled nodes still fail DNS health checks during the first two minutes.</p>
+          `
+        },
+        {
+          id: 1016,
+          repo: "prisma/prisma",
+          author: "leticia_orm",
+          labels: ["bug/2-confirmed", "domain/client", "topic: connection-pool"],
+          title: "Prisma Client throws P2024 Timed out fetching a new connection from the connection pool under moderate concurrency",
+          body: `
+            <h3>Environment</h3>
+            <ul>
+              <li><strong>Prisma Version:</strong> 6.1.0 (upgraded from 5.18.0)</li>
+              <li><strong>Database:</strong> MySQL 8.0.39 (AWS RDS db.t4g.medium)</li>
+              <li><strong>Runtime:</strong> Node.js 20.18.1 on Linux</li>
+            </ul>
+            <h3>What Changed</h3>
+            <p>We upgraded Prisma ORM and Prisma Client from 5.18.0 to 6.1.0 last Monday morning and ran <code>npx prisma generate</code> across all services.</p>
+            <h3>Bug Description</h3>
+            <p>Yesterday afternoon, while roughly 80 concurrent customers were generating monthly PDF invoices, our Express API started throwing <code>P2024</code> errors even though RDS CPU utilization stayed below 25%.</p>
+            <pre><code>PrismaClientKnownRequestError:
+Invalid prisma.invoice.findMany() invocation:
+Timed out fetching a new connection from the connection pool.
+(Current connection pool timeout: 10, connection limit: 30)</code></pre>
+            <h3>Troubleshooting Done</h3>
+            <p>I have increased <code>connection_limit</code> from 10 to 30 in the <code>DATABASE_URL</code> query string and confirmed that we instantiate a single global <code>PrismaClient</code> singleton, yet connections still appear to leak during <code>$transaction</code> calls.</p>
+          `
+        },
+        {
+          id: 1017,
+          repo: "vitejs/vite",
+          author: "diego_bundler",
+          labels: ["p3-minor-bug", "feat: hmr", "plugin: css"],
+          title: "HMR triggers full page reload instead of hot-swapping CSS Modules when PostCSS nesting is enabled",
+          body: `
+            <h3>Environment</h3>
+            <ul>
+              <li><strong>Vite Version:</strong> 6.0.3</li>
+              <li><strong>PostCSS:</strong> 8.4.49 + <code>postcss-nesting</code> 13.0.1</li>
+              <li><strong>OS:</strong> macOS 15.1</li>
+            </ul>
+            <h3>Recent Changes</h3>
+            <p>I added <code>postcss-nesting</code> to our <code>vite.config.ts</code> file yesterday so our team could write native nested selectors inside CSS Modules.</p>
+            <h3>What Happened</h3>
+            <p>This morning, while I was adjusting button padding and border colors inside <code>CheckoutSummary.module.css</code>, Vite logged <code>[vite] page reload</code> in the console and wiped out all multi-step React state in the browser.</p>
+            <pre><code>10:42:18 [vite] hmr update /src/components/CheckoutSummary.module.css
+10:42:18 [vite] page reload src/components/CheckoutSummary.module.css (failed to accept update)</code></pre>
+            <h3>What I Have Tried</h3>
+            <p>I have removed custom <code>cacheDir</code> overrides, deleted <code>node_modules/.vite</code>, and tested in a clean incognito Chrome profile, but HMR still falls back to a full reload on every CSS Module edit.</p>
+          `
+        },
+        {
+          id: 1018,
+          repo: "python/cpython",
+          author: "sofia_data",
+          labels: ["type-bug", "stdlib", "expert-asyncio"],
+          title: "asyncio.TaskGroup cancels sibling tasks inconsistently when nested asyncio.timeout expires",
+          body: `
+            <h3>Environment</h3>
+            <ul>
+              <li><strong>Python Version:</strong> 3.13.1 (official Docker image <code>python:3.13-slim</code>)</li>
+              <li><strong>OS:</strong> Debian GNU/Linux 12 (bookworm)</li>
+            </ul>
+            <h3>Context</h3>
+            <p>Our data engineering service migrated from Python 3.11.9 to Python 3.13.1 last month to take advantage of improved typing and concurrency features.</p>
+            <h3>Incident Report</h3>
+            <p>Last night, while the telemetry ingestion worker was polling batches from three external Kafka REST bridges concurrently inside an <code>asyncio.TaskGroup</code>, one slow endpoint triggered a timeout that leaked an unhandled <code>ExceptionGroup</code> and crashed the worker loop.</p>
+            <pre><code>  + Exception Group Traceback (most recent call last):
+  |   File "/app/worker.py", line 84, in poll_all_brokers
+  |     async with asyncio.TaskGroup() as tg:
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | TimeoutError</code></pre>
+            <h3>Steps Taken</h3>
+            <p>I have wrapped each individual coroutine with <code>async with asyncio.timeout(5.0):</code> and caught <code>TimeoutError</code> inside the child task, but cancellation still propagates upward intermittently.</p>
+          `
+        },
+        {
+          id: 1019,
+          repo: "microsoft/vscode",
+          author: "henrique_git",
+          labels: ["bug", "scm", "git", "file-watcher"],
+          title: "Source Control view stops auto-refreshing file status after interactive git rebase in external terminal",
+          body: `
+            <h3>Environment</h3>
+            <ul>
+              <li><strong>VS Code:</strong> 1.97.0-insider (Commit <code>a81f90c</code>)</li>
+              <li><strong>Git Version:</strong> 2.47.1</li>
+              <li><strong>OS:</strong> Windows 11 23H2 (WSL2 Ubuntu workspace)</li>
+            </ul>
+            <h3>When It Started</h3>
+            <p>This problem started right after I installed the latest Insiders build two days ago; previously, the Source Control badge updated within one second of any external Git command.</p>
+            <h3>Bug Scenario</h3>
+            <p>Yesterday afternoon, while I was resolving merge conflicts during an interactive <code>git rebase -i</code> in Windows Terminal, the VS Code Source Control view froze and continued displaying already-resolved files as conflicted.</p>
+            <h3>Verification</h3>
+            <p>I have verified that <code>git.autorefresh</code> is set to <code>true</code> in <code>settings.json</code> and reloaded the window several times, yet clicking the manual Refresh button is still required after every rebase.</p>
+          `
+        },
+        {
+          id: 1020,
+          repo: "spring-projects/spring-boot",
+          author: "patricia_kafka",
+          labels: ["type: bug", "for: external-project", "kafka", "jackson"],
+          title: "KafkaListener fails to deserialize polymorphic domain events after Jackson 2.18.2 bump",
+          body: `
+            <h3>Environment</h3>
+            <ul>
+              <li><strong>Spring Boot:</strong> 3.4.0</li>
+              <li><strong>Spring Kafka:</strong> 3.3.0</li>
+              <li><strong>Jackson Databind:</strong> 2.18.2</li>
+            </ul>
+            <h3>Background</h3>
+            <p>Yesterday afternoon, we bumped <code>jackson-databind</code> to 2.18.2 in our shared parent POM to resolve a security advisory reported by Dependabot.</p>
+            <h3>Error Context</h3>
+            <p>Shortly after deploying to staging, while the notification consumer service was reading <code>PaymentProcessedEvent</code> payloads from the <code>billing.events</code> topic, the listener container threw a <code>MissingTypeIdException</code> and sent valid messages to the Dead Letter Topic.</p>
+            <pre><code>org.springframework.kafka.listener.ListenerExecutionFailedException: Listener failed;
+nested exception is org.springframework.messaging.converter.MessageConversionException:
+Cannot construct instance of 'com.acme.events.DomainEvent' (no Creators, like default constructor, exist):
+missing type id property '@type'</code></pre>
+            <h3>What We Have Tried</h3>
+            <p>We have added explicit <code>@JsonTypeInfo</code> and <code>@JsonSubTypes</code> annotations to the base event interface and configured trusted packages in <code>JsonDeserializer</code>, but legacy messages without type headers still fail.</p>
+          `
+        },
+        {
+          id: 1021,
+          repo: "torvalds/linux",
+          author: "marcos_kernel",
+          labels: ["regression", "drivers/net/usb", "power-management"],
+          title: "r8152 USB-C Gigabit Ethernet adapter fails to re-enumerate after S3 suspend-to-RAM",
+          body: `
+            <h3>Hardware &amp; Kernel Info</h3>
+            <ul>
+              <li><strong>Kernel Version:</strong> 6.12.0-rc4 (bisected from 6.11.6)</li>
+              <li><strong>Hardware:</strong> Lenovo ThinkPad T14 Gen 4 (AMD) + Realtek RTL8153 USB-C Dock</li>
+              <li><strong>Driver:</strong> <code>r8152</code></li>
+            </ul>
+            <h3>Regression Info</h3>
+            <p>I compiled and booted kernel <code>6.12-rc4</code> on my ThinkPad laptop yesterday evening to test upstream AMD P-State improvements. On kernel 6.11.6, the USB-C Ethernet port survived dozens of suspend/resume cycles without issues.</p>
+            <h3>What Happened</h3>
+            <p>This morning, while I was resuming the laptop from S3 suspend-to-RAM at my desk, the <code>r8152</code> Ethernet driver logged a link timeout in <code>dmesg</code> and dropped the <code>enx00e04c68019a</code> network interface completely.</p>
+            <pre><code>[ 4812.309114] r8152 4-1.2:1.0 enx00e04c68019a: Using pass-thru MAC addr 00:e0:4c:68:01:9a
+[ 4817.440281] r8152 4-1.2:1.0 enx00e04c68019a: Tx timeout
+[ 4817.441009] usb 4-1.2: reset SuperSpeed USB device number 3 using xhci_hcd</code></pre>
+            <h3>Troubleshooting</h3>
+            <p>I have disabled USB autosuspend via custom <code>udev</code> rules and reloaded the <code>r8152</code> kernel module, but physically unplugging and replugging the USB-C cable is still required to restore connectivity.</p>
+          `
+        },
+        {
+          id: 1022,
+          repo: "redis/redis",
+          author: "vinicius_cache",
+          labels: ["bug", "state: confirmed", "cluster", "replication"],
+          title: "Replica node enters endless full-sync loop during RDB streaming under heavy write load",
+          body: `
+            <h3>Cluster Configuration</h3>
+            <ul>
+              <li><strong>Redis Version:</strong> 7.4.1 (Cluster mode, 3 masters + 3 replicas)</li>
+              <li><strong>OS:</strong> Rocky Linux 9.4 (64 GB RAM per node)</li>
+              <li><strong>Dataset Size:</strong> ~14 GB in-memory</li>
+            </ul>
+            <h3>Change Log</h3>
+            <p>We enabled <code>activedefrag yes</code> on the primary Redis cluster nodes on Tuesday afternoon to reduce memory fragmentation caused by frequent session expirations.</p>
+            <h3>Incident Details</h3>
+            <p>Last night, while the primary shard was streaming a 12 GB RDB snapshot to a newly provisioned replica node, the replica client output buffer overflowed at 85% completion, closed the TCP socket, and restarted the full synchronization from scratch.</p>
+            <pre><code>14210:M 03 Dec 2026 03:18:44.119 # Client id=49182 addr=10.0.4.22:51904 laddr=10.0.4.11:6379 fd=28 name= replica flags=S obl=0 oll=48192 omem=2147491840 events=rw cmd=psync scheduled to be closed ASAP for overcoming of output buffer limits.</code></pre>
+            <h3>Actions Already Taken</h3>
+            <p>We have raised <code>client-output-buffer-limit replica</code> to <code>2gb 1gb 120</code> and throttled background batch jobs, yet synchronization still aborts before finishing.</p>
+          `
+        },
+        {
+          id: 1023,
+          repo: "angular/angular",
+          author: "carolina_ng",
+          labels: ["area: forms", "type: bug", "regression"],
+          title: "Reactive Form valueChanges emits duplicate events when calling patchValue({ emitEvent: false })",
+          body: `
+            <h3>Environment</h3>
+            <ul>
+              <li><strong>Angular Version:</strong> 19.0.4</li>
+              <li><strong>RxJS Version:</strong> 7.8.1</li>
+              <li><strong>TypeScript:</strong> 5.6.3</li>
+            </ul>
+            <h3>Timeline</h3>
+            <p>We upgraded our enterprise customer portal from Angular 17.3 to Angular 19.0 last week using <code>ng update</code>.</p>
+            <h3>Bug Behavior</h3>
+            <p>Yesterday during user acceptance testing, while an operator was selecting a Brazilian state from the address dropdown, the dependent city selector triggered two identical HTTP requests to <code>/api/cities</code> instead of one.</p>
+            <pre><code>this.addressForm.get('state')?.valueChanges
+  .pipe(distinctUntilChanged())
+  .subscribe((uf) => this.loadCities(uf));</code></pre>
+            <h3>What We Have Tried</h3>
+            <p>We have added <code>distinctUntilChanged()</code> with a custom comparator to the observable pipe and passed <code>{ emitEvent: false }</code> inside <code>patchValue</code>, but the parent <code>FormGroup</code> still emits a second object reference.</p>
+          `
+        },
+        {
+          id: 1024,
+          repo: "godotengine/godot",
+          author: "matheus_gamedev",
+          labels: ["bug", "topic:physics", "3d"],
+          title: "CharacterBody3D slides downward on shallow slopes when standing idle with Jolt Physics",
+          body: `
+            <h3>Environment</h3>
+            <ul>
+              <li><strong>Godot Version:</strong> 4.3.stable.official</li>
+              <li><strong>Physics Engine:</strong> Godot Jolt 0.13.0</li>
+              <li><strong>OS:</strong> Windows 11 (NVIDIA RTX 3060)</li>
+            </ul>
+            <h3>What Changed</h3>
+            <p>I switched the project 3D physics backend from default Godot Physics to Jolt three days ago to fix ragdoll tunneling issues.</p>
+            <h3>Observed Issue</h3>
+            <p>Yesterday evening, while I was testing player movement on a 10-degree stone ramp in our prototype level, the <code>CharacterBody3D</code> slowly drifted downward whenever the player released all movement keys.</p>
+            <h3>Attempted Fixes</h3>
+            <p>I have increased <code>floor_max_angle</code> to 45 degrees, enabled <code>floor_stop_on_slope = true</code>, and set <code>floor_constant_speed = true</code>, yet the sliding still occurs on curved ramp meshes.</p>
+          `
+        },
+        {
+          id: 1025,
+          repo: "django/django",
+          author: "amanda_py",
+          labels: ["bug", "orm", "migrations"],
+          title: "makemigrations generates redundant AlterField operations for JSONField with callable default",
+          body: `
+            <h3>Environment</h3>
+            <ul>
+              <li><strong>Django Version:</strong> 5.1.4</li>
+              <li><strong>Python Version:</strong> 3.12.7</li>
+              <li><strong>Database Backend:</strong> PostgreSQL 16</li>
+            </ul>
+            <h3>History</h3>
+            <p>Our backend team upgraded Django from 4.2.16 LTS to 5.1.4 yesterday morning and verified that all existing migrations were applied cleanly.</p>
+            <h3>What Happened</h3>
+            <p>Later that afternoon, while I was adding a simple <code>is_vip = models.BooleanField(default=False)</code> column to the <code>Customer</code> model, running <code>python manage.py makemigrations</code> unexpectedly generated an extra <code>AlterField</code> operation for an untouched <code>preferences = models.JSONField(default=default_prefs)</code> field.</p>
+            <pre><code>Migrations for 'customers':
+  customers/migrations/0042_customer_is_vip_alter_customer_preferences.py
+    - Add field is_vip to customer
+    - Alter field preferences on customer</code></pre>
+            <h3>Investigation</h3>
+            <p>I have verified that the top-level <code>default_prefs()</code> function has not changed in six months and I have deleted all <code>__pycache__</code> folders, but Django still detects a false schema diff.</p>
+          `
+        },
+        {
+          id: 1026,
+          repo: "grafana/grafana",
+          author: "eduardo_obs",
+          labels: ["type/bug", "area/alerting", "datasource/prometheus"],
+          title: "Unified Alerting rule evaluates to NoData when Prometheus scrape duration exceeds 10s",
+          body: `
+            <h3>Environment</h3>
+            <ul>
+              <li><strong>Grafana Version:</strong> 11.4.0 (OSS Docker)</li>
+              <li><strong>Prometheus Version:</strong> v2.55.1</li>
+              <li><strong>Deployment:</strong> Kubernetes Helm Chart</li>
+            </ul>
+            <h3>Recent Change</h3>
+            <p>We migrated 40 legacy dashboard alert rules to Grafana Unified Alerting on Friday afternoon.</p>
+            <h3>Problem Context</h3>
+            <p>Last night at 01:30 AM, while Prometheus was scraping high-cardinality JVM metrics from our payment cluster during batch settlement, Grafana fired 14 false-positive <code>NoData</code> alerts to PagerDuty even though the services were healthy.</p>
+            <h3>Steps Taken</h3>
+            <p>We have adjusted the rule evaluation interval from <code>1m</code> to <code>2m</code> and configured <code>NoData</code> state to <code>Keep Last State</code>, but brief scrape spikes still trigger recovery/alert flaps.</p>
+          `
+        },
+        {
+          id: 1027,
+          repo: "jestjs/jest",
+          author: "natalia_qa",
+          labels: ["Bug Report", "TypeScript", "Memory Leak"],
+          title: "Jest worker processes exceed 4 GB RAM and crash with OOM when fakeTimers are enabled globally",
+          body: `
+            <h3>Environment</h3>
+            <ul>
+              <li><strong>Jest Version:</strong> 29.7.0</li>
+              <li><strong>Transformer:</strong> <code>ts-jest</code> 29.2.5</li>
+              <li><strong>Node.js:</strong> v20.18.0</li>
+            </ul>
+            <h3>Timeline</h3>
+            <p>We enabled <code>jest.useFakeTimers()</code> globally inside <code>setupTests.ts</code> two days ago to speed up debounce and polling unit tests.</p>
+            <h3>What Was Happening</h3>
+            <p>Yesterday, while the GitHub Actions CI runner was executing our suite of 620 unit tests, Node ran out of heap memory around test file #412 and aborted the entire pipeline.</p>
+            <pre><code>FAIL src/modules/orders/OrderScheduler.spec.ts
+  ● Test suite failed to run
+    FATAL ERROR: Ineffective mark-compacts near heap limit Allocation failed - JavaScript heap out of memory</code></pre>
+            <h3>What We Have Tried</h3>
+            <p>I have added <code>jest.clearAllTimers()</code> inside global <code>afterEach</code> hooks and restricted <code>--maxWorkers=2</code>, yet RSS memory still grows by ~15 MB per test suite.</p>
+          `
+        },
+        {
+          id: 1028,
+          repo: "nginx/nginx",
+          author: "leonardo_infra",
+          labels: ["bug", "http2", "proxy"],
+          title: "Upstream gateway returns 502 Bad Gateway during multipart video uploads larger than 100 MB",
+          body: `
+            <h3>Environment</h3>
+            <ul>
+              <li><strong>Nginx Version:</strong> 1.27.3 (mainline)</li>
+              <li><strong>OS:</strong> Debian 12 (AWS EC2 c6i.xlarge)</li>
+              <li><strong>Upstream:</strong> Node.js / Fastify API on port 4000</li>
+            </ul>
+            <h3>System Modification</h3>
+            <p>We enabled HTTP/2 (<code>http2 on;</code>) on our public TLS reverse proxy yesterday afternoon to improve asset multiplexing.</p>
+            <h3>Incident Description</h3>
+            <p>This morning, while content creators were uploading 150 MB MP4 training videos through the web portal, Nginx closed the upstream connection mid-stream after ~45 seconds and returned a <code>502 Bad Gateway</code> error to the browser.</p>
+            <pre><code>2026/12/04 09:18:11 [error] 1842#1842: *9104 upstream prematurely closed connection while reading response header from upstream, client: 187.44.12.90, server: api.acme.io, request: "POST /v1/media/upload HTTP/2.0"</code></pre>
+            <h3>Troubleshooting</h3>
+            <p>I have increased <code>client_max_body_size</code> to <code>500M</code>, raised <code>proxy_read_timeout</code> to <code>300s</code>, and disabled <code>proxy_request_buffering</code>, but uploads over 100 MB still drop over HTTP/2.</p>
+          `
+        },
+        {
+          id: 1029,
+          repo: "microsoft/playwright",
+          author: "larissa_e2e",
+          labels: ["bug", "browser-webkit", "ci"],
+          title: "WebKit browser times out waiting for networkidle on Single Page App with persistent WebSocket",
+          body: `
+            <h3>Environment</h3>
+            <ul>
+              <li><strong>Playwright Version:</strong> 1.49.1</li>
+              <li><strong>Browser:</strong> WebKit 18.2 (Linux Docker container)</li>
+              <li><strong>CI Provider:</strong> GitHub Actions (ubuntu-latest)</li>
+            </ul>
+            <h3>Context</h3>
+            <p>Our frontend team integrated a real-time WebSocket support chat widget into the main dashboard layout last Monday.</p>
+            <h3>Failure Details</h3>
+            <p>Since that merge, while Playwright was running end-to-end checkout tests on WebKit, <code>page.goto('/dashboard', { waitUntil: 'networkidle' })</code> hung until the 30-second test timeout expired, whereas Chromium and Firefox passed.</p>
+            <pre><code>TimeoutError: page.goto: Timeout 30000ms exceeded.
+=========================== logs ===========================
+navigating to "http://localhost:3000/dashboard", waiting until "networkidle"</code></pre>
+            <h3>Actions Taken</h3>
+            <p>We have updated Playwright to 1.49.1 and intercepted third-party analytics scripts using <code>page.route()</code>, yet WebKit still treats the active WebSocket handshake/ping frames as pending network activity.</p>
+          `
+        },
+        {
+          id: 1030,
+          repo: "rabbitmq/rabbitmq-server",
+          author: "gustavo_msg",
+          labels: ["bug", "quorum-queues", "clustering"],
+          title: "Quorum queue leader election stalls for 4 minutes after brief switch network partition",
+          body: `
+            <h3>Cluster Details</h3>
+            <ul>
+              <li><strong>RabbitMQ Version:</strong> 4.0.4</li>
+              <li><strong>Erlang/OTP:</strong> 27.1.2</li>
+              <li><strong>Topology:</strong> 3-node bare-metal cluster</li>
+            </ul>
+            <h3>When It Began</h3>
+            <p>We migrated our critical payment queues from classic mirrored queues to Quorum Queues last Saturday during a planned maintenance window.</p>
+            <h3>What Happened</h3>
+            <p>Last night, during a 15-second top-of-rack switch firmware reboot, while <code>rabbit@node-2</code> was rejoining the cluster, consumers on all three nodes stopped receiving messages for nearly four minutes.</p>
+            <pre><code>2026-12-04 02:11:09.441 [warning] <0.912.0> ra: quorum queue 'payments.process' in vhost '/' failed to elect leader within tick timeout</code></pre>
+            <h3>What We Have Tried</h3>
+            <p>We have verified Erlang cookie permissions, checked <code>net_ticktime</code> settings across all nodes, and inspected the Raft WAL logs, but leader election timeouts remain abnormally high after transient partitions.</p>
+          `
+        },
+        {
+          id: 1031,
+          repo: "typeorm/typeorm",
+          author: "beatriz_ts",
+          labels: ["bug", "driver: postgres", "query-builder"],
+          title: "QueryBuilder generates duplicate SQL table alias when joining self-referencing tree entity",
+          body: `
+            <h3>Environment</h3>
+            <ul>
+              <li><strong>TypeORM Version:</strong> 0.3.20</li>
+              <li><strong>Database:</strong> PostgreSQL 16.3</li>
+              <li><strong>TypeScript:</strong> 5.6.2</li>
+            </ul>
+            <h3>Recent Change</h3>
+            <p>I added a nullable <code>parentCategory</code> self-referencing <code>@ManyToOne</code> relation to our <code>Category</code> entity yesterday afternoon to support nested product menus.</p>
+            <h3>Bug Scenario</h3>
+            <p>This morning, while the catalog API endpoint was loading three levels of nested subcategories via <code>createQueryBuilder</code>, PostgreSQL rejected the generated SQL with a duplicate table alias syntax error.</p>
+            <pre><code>QueryFailedError: table name "Category__parentCategory" specified more than once
+    at PostgresQueryRunner.query (src/driver/postgres/PostgresQueryRunner.ts:219:19)</code></pre>
+            <h3>Attempted Fixes</h3>
+            <p>I have assigned explicit distinct alias names (<code>'cat'</code>, <code>'parent'</code>, <code>'grandparent'</code>) inside <code>leftJoinAndSelect</code>, however TypeORM still appends internal relation aliases that collide.</p>
+          `
+        },
+        {
+          id: 1032,
+          repo: "hashicorp/terraform",
+          author: "igor_iac",
+          labels: ["bug", "backend/s3", "cli"],
+          title: "terraform plan fails to acquire state lock on S3 + DynamoDB backend after VPN drop during apply",
+          body: `
+            <h3>Environment</h3>
+            <ul>
+              <li><strong>Terraform Version:</strong> v1.10.2</li>
+              <li><strong>AWS Provider:</strong> v5.80.0</li>
+              <li><strong>Backend:</strong> S3 with DynamoDB lock table</li>
+            </ul>
+            <h3>Background</h3>
+            <p>We migrated our Terraform remote state backend from local disk to AWS S3 with DynamoDB locking three days ago.</p>
+            <h3>What Happened</h3>
+            <p>Earlier today, while a junior DevOps engineer was applying IAM policy updates from his home office, his corporate VPN disconnected mid-apply and left an orphaned lock entry in the DynamoDB state table.</p>
+            <pre><code>Error: Error acquiring the state lock
+Error message: ConditionalCheckFailedException: The conditional request failed
+Lock Info:
+  ID:        8f3c91a2-44b1-99e0-a12c-778899001122
+  Path:      acme-prod-tfstate/network/terraform.tfstate
+  Operation: OperationTypeApply</code></pre>
+            <h3>Troubleshooting</h3>
+            <p>I have verified in AWS CloudTrail that no background API calls or CI pipelines are modifying resources anymore, and I have backed up the current <code>.tfstate</code> file from S3 before running <code>force-unlock</code>.</p>
+          `
+        },
+        {
+          id: 1033,
+          repo: "electron/electron",
+          author: "renata_desktop",
+          labels: ["bug", "platform/windows", "auto-updater"],
+          title: "autoUpdater fails to verify Authenticode signature on Windows 11 ARM64 devices",
+          body: `
+            <h3>Environment</h3>
+            <ul>
+              <li><strong>Electron Version:</strong> 33.2.1</li>
+              <li><strong>Builder:</strong> electron-builder 25.1.8</li>
+              <li><strong>Target OS:</strong> Windows 11 Pro 24H2 (ARM64 Snapdragon X Elite)</li>
+            </ul>
+            <h3>Timeline</h3>
+            <p>We renewed our EV code signing certificate on DigiCert KeyLocker and upgraded Electron from v31 to v33.2.1 last Thursday.</p>
+            <h3>Observed Bug</h3>
+            <p>Yesterday, while our desktop POS application was downloading the <code>v2.4.1</code> delta update in the background on ARM64 laptops, Squirrel.Windows aborted the installation with a signature verification exception.</p>
+            <pre><code>Error: Failed to verify signature of downloaded update package:
+System.Exception: File 'AcmePOS-2.4.1-full.nupkg' is not digitally signed or the certificate chain could not be built.</code></pre>
+            <h3>What We Have Tried</h3>
+            <p>We have validated the installer executable with <code>signtool.exe verify /pa</code> on an x64 machine where it succeeds without warnings, but ARM64 clients consistently reject the update payload.</p>
+          `
+        },
+        {
+          id: 1034,
+          repo: "elastic/elasticsearch",
+          author: "felipe_search",
+          labels: [":Search/Search", ">bug", "v8.16.1"],
+          title: "Leading wildcard query triggers parent circuit breaker exception on 40M-document catalog index",
+          body: `
+            <h3>Cluster Specs</h3>
+            <ul>
+              <li><strong>Elasticsearch Version:</strong> 8.16.1</li>
+              <li><strong>Nodes:</strong> 3 data nodes (32 GB RAM, 16 GB JVM heap each)</li>
+              <li><strong>Index Size:</strong> 40 million documents (58 GB primary size)</li>
+            </ul>
+            <h3>What Changed</h3>
+            <p>We reindexed 40 million product SKUs and descriptions into the new catalog cluster on Wednesday night with <code>index.queries.cache.enabled</code> left at default.</p>
+            <h3>Incident Details</h3>
+            <p>This morning, while customers were typing partial 4-character SKU codes into the storefront autocomplete bar, Elasticsearch tripped the parent circuit breaker and returned <code>429 Too Many Requests</code> errors.</p>
+            <pre><code>CircuitBreakingException: [parent] Data too large, data for [&lt;http_request&gt;] would be [16492674416/15.3gb],
+which is larger than the limit of [16320875724/15.2gb], real usage: [16492673120/15.3gb]</code></pre>
+            <h3>Steps Taken</h3>
+            <p>We have already cleared the <code>fielddata</code> and query caches via <code>_cache/clear</code> and confirmed G1GC settings are untouched, yet leading wildcard queries still spike old-gen heap usage immediately.</p>
+          `
+        },
+        {
+          id: 1035,
+          repo: "nestjs/nest",
+          author: "daniela_api",
+          labels: ["type: bug", "package: websockets", "validation"],
+          title: "WebSocket Gateway disconnects Socket.IO clients abruptly when global ValidationPipe throws BadRequestException",
+          body: `
+            <h3>Environment</h3>
+            <ul>
+              <li><strong>NestJS Version:</strong> 10.4.8 (<code>@nestjs/platform-socket.io</code>)</li>
+              <li><strong>Class Validator:</strong> 0.14.1</li>
+              <li><strong>Node.js:</strong> v20.18.1</li>
+            </ul>
+            <h3>Recent Modification</h3>
+            <p>I registered a global <code>ValidationPipe({ whitelist: true, forbidNonWhitelisted: true })</code> in <code>main.ts</code> yesterday afternoon to harden our REST endpoints.</p>
+            <h3>What Happened</h3>
+            <p>Shortly after deploying, while a mobile client was emitting a <code>sendMessage</code> WebSocket event containing an extra <code>clientTimestamp</code> property, the gateway terminated the entire Socket.IO connection instead of emitting an error acknowledgment.</p>
+            <h3>Investigation</h3>
+            <p>I have implemented a custom <code>@Catch(WsException)</code> filter on the gateway class, but the HTTP <code>BadRequestException</code> thrown by <code>ValidationPipe</code> bypasses it and closes the socket.</p>
+          `
+        },
+        {
+          id: 1036,
+          repo: "laravel/framework",
+          author: "otavio_php",
+          labels: ["bug", "queue", "horizon", "redis"],
+          title: "Horizon queue worker kills long-running PDF report job at 60s despite $timeout = 300 property",
+          body: `
+            <h3>Environment</h3>
+            <ul>
+              <li><strong>Laravel Framework:</strong> 11.35.1</li>
+              <li><strong>Laravel Horizon:</strong> v5.29.2</li>
+              <li><strong>PHP / Redis:</strong> PHP 8.3.14 / Redis 7.2</li>
+            </ul>
+            <h3>Context</h3>
+            <p>We upgraded Laravel Horizon to v5.29.2 and switched our queue connection to a dedicated Redis instance two days ago.</p>
+            <h3>Bug Scenario</h3>
+            <p>Yesterday afternoon, while a background worker was generating a 300-page annual financial audit PDF using DomPDF, Horizon killed the child process at exactly 60 seconds and marked the job as failed with <code>MaxAttemptsExceededException</code>.</p>
+            <pre><code>Illuminate\Queue\MaxAttemptsExceededException: App\Jobs\GenerateAnnualAuditPdf has been attempted too many times or run too long. The job may have previously timed out.</code></pre>
+            <h3>What I Have Tried</h3>
+            <p>I have set <code>public int $timeout = 300;</code> on the job class, updated <code>retry_after</code> to <code>360</code> in <code>config/queue.php</code>, and restarted Supervisor workers, yet the process still terminates at one minute.</p>
+          `
+        }
+      ];
+
+      /* -------------------------------------------------------------------
+       * 2. ESTADO E REFERÊNCIAS DO DOM
+       * ------------------------------------------------------------------- */
+      let currentIndex = 0;
+
+      const filterRepo = document.getElementById("filter-repo");
+      const searchIssueInput = document.getElementById("search-issue");
+      const sidebarCounter = document.getElementById("sidebar-counter");
+      const issuesList = document.getElementById("issues-list");
+
+      const issueRepoBadge = document.getElementById("issue-repo-badge");
+      const issueNumberBadge = document.getElementById("issue-number-badge");
+      const issueTitle = document.getElementById("issue-title");
+      const issueAuthor = document.getElementById("issue-author");
+      const issueLabels = document.getElementById("issue-labels");
+      const issueBody = document.getElementById("issue-body");
+
+      /* -------------------------------------------------------------------
+       * 3. RENDERIZAÇÃO DA SIDEBAR, FILTROS E VISUALIZADOR DE ISSUE
+       * ------------------------------------------------------------------- */
+      function populateRepoFilter() {
+        const repoCounts = {};
+        CURATED_ISSUES.forEach((iss) => {
+          repoCounts[iss.repo] = (repoCounts[iss.repo] || 0) + 1;
+        });
+
+        const sortedRepos = Object.keys(repoCounts).sort();
+        sortedRepos.forEach((repo) => {
+          const opt = document.createElement("option");
+          opt.value = repo;
+          opt.textContent = `${repo} (${repoCounts[repo]})`;
+          filterRepo.appendChild(opt);
+        });
+      }
+
+      function getFilteredIssues() {
+        const repoVal = filterRepo.value;
+        const query = (searchIssueInput.value || "").trim().toLowerCase();
+
+        return CURATED_ISSUES.filter((iss) => {
+          const matchRepo = repoVal === "ALL" || iss.repo === repoVal;
+          const matchQuery =
+            !query ||
+            String(iss.id).includes(query.replace("#", "")) ||
+            iss.title.toLowerCase().includes(query) ||
+            iss.repo.toLowerCase().includes(query);
+          return matchRepo && matchQuery;
+        });
+      }
+
+      function renderSidebarList() {
+        const filtered = getFilteredIssues();
+        const activeIssue = CURATED_ISSUES[currentIndex];
+        issuesList.innerHTML = "";
+
+        if (filtered.length === 0) {
+          issuesList.innerHTML = `
+            <div class="p-6 text-center text-xs text-[#8b949e]">
+              Nenhuma issue encontrada com os filtros selecionados.
+            </div>
+          `;
+          return;
+        }
+
+        filtered.forEach((iss) => {
+          const isSelected = activeIssue && activeIssue.id === iss.id;
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `w-full text-left px-4 py-3 transition flex items-start gap-2.5 cursor-pointer ${
+            isSelected
+              ? "bg-[#1f6feb]/15 border-l-4 border-l-[#58a6ff]"
+              : "hover:bg-[#21262d]/60 border-l-4 border-l-transparent"
+          }`;
+
+          btn.innerHTML = `
+            <span class="mt-0.5 shrink-0 text-emerald-400">
+              <svg class="w-4 h-4" viewBox="0 0 16 16" fill="currentColor">
+                <path d="M8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z"/>
+                <path d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0ZM1.5 8a6.5 6.5 0 1 0 13 0 6.5 6.5 0 0 0-13 0Z"/>
+              </svg>
+            </span>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-2 text-[11px] font-mono text-[#8b949e] mb-0.5">
+                <span class="truncate text-sky-400/90">${iss.repo}</span>
+                <span>#${iss.id}</span>
+              </div>
+              <div class="text-xs font-semibold text-slate-200 line-clamp-2 leading-snug">
+                ${iss.title}
+              </div>
+            </div>
+          `;
+
+          btn.addEventListener("click", () => {
+            const realIdx = CURATED_ISSUES.findIndex((item) => item.id === iss.id);
+            if (realIdx !== -1) {
+              selectIssueByIndex(realIdx);
+            }
+          });
+
+          issuesList.appendChild(btn);
+        });
+      }
+
+      function selectIssueByIndex(index) {
+        if (index < 0) index = CURATED_ISSUES.length - 1;
+        if (index >= CURATED_ISSUES.length) index = 0;
+        currentIndex = index;
+
+        const issue = CURATED_ISSUES[currentIndex];
+
+        sidebarCounter.textContent = `${currentIndex + 1} / ${CURATED_ISSUES.length}`;
+        issueRepoBadge.textContent = issue.repo;
+        issueNumberBadge.textContent = `#${issue.id}`;
+        issueTitle.textContent = issue.title;
+        issueAuthor.textContent = issue.author;
+        issueBody.innerHTML = issue.body;
+
+        issueLabels.innerHTML = "";
+        issue.labels.forEach((lbl) => {
+          const span = document.createElement("span");
+          span.className = "px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#21262d] text-slate-300 border border-[#30363d]";
+          span.textContent = lbl;
+          issueLabels.appendChild(span);
+        });
+
+        renderSidebarList();
+      }
+
+      /* -------------------------------------------------------------------
+       * 4. NAVEGAÇÃO E INICIALIZAÇÃO
+       * ------------------------------------------------------------------- */
+      document.getElementById("btn-prev-issue").addEventListener("click", () => {
+        selectIssueByIndex(currentIndex - 1);
+      });
+
+      document.getElementById("btn-next-issue").addEventListener("click", () => {
+        selectIssueByIndex(currentIndex + 1);
+      });
+
+      document.getElementById("btn-random-issue").addEventListener("click", () => {
+        let rand = Math.floor(Math.random() * CURATED_ISSUES.length);
+        if (rand === currentIndex && CURATED_ISSUES.length > 1) {
+          rand = (rand + 1) % CURATED_ISSUES.length;
+        }
+        selectIssueByIndex(rand);
+      });
+
+      filterRepo.addEventListener("change", renderSidebarList);
+      searchIssueInput.addEventListener("input", renderSidebarList);
+
+      populateRepoFilter();
+      selectIssueByIndex(0);
+    })();
+  </script>
+</body>
+</html>
