@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Affix Builder HQ — Prefixos & Sufixos em TI</title>
+  <!-- Google Fonts: Bangers (estilo HQ) + Plus Jakarta Sans + JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-paper: #FDFBF0;
+      --ink-black: #111111;
+      --comic-yellow: #FFD60A;
+      --comic-blue: #3A86FF;
+      --comic-red: #FF3B30;
+      --comic-teal: #2EC4B6;
+      --comic-purple: #8338EC;
+      --comic-orange: #FB5607;
+      --card-bg: #FFFFFF;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-paper);
+      color: var(--ink-black);
+      /* Textura retícula Ben-Day de história em quadrinhos */
+      background-image: radial-gradient(rgba(17, 17, 17, 0.11) 1.3px, transparent 1.3px);
+      background-size: 16px 16px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 14px;
+      overflow-x: hidden;
+    }
+
+    .font-comic {
+      font-family: 'Bangers', cursive, sans-serif;
+      letter-spacing: 0.06em;
+    }
+
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Estilo base dos painéis e botões HQ */
+    .comic-panel {
+      background-color: var(--card-bg);
+      border: 3px solid var(--ink-black);
+      box-shadow: 5px 5px 0px var(--ink-black);
+      border-radius: 16px;
+    }
+
+    .comic-panel-sm {
+      background-color: var(--card-bg);
+      border: 3px solid var(--ink-black);
+      box-shadow: 4px 4px 0px var(--ink-black);
+      border-radius: 12px;
+    }
+
+    .comic-btn {
+      border: 3px solid var(--ink-black);
+      box-shadow: 4px 4px 0px var(--ink-black);
+      border-radius: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+    }
+
+    .comic-btn:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 5px 5px 0px var(--ink-black);
+    }
+
+    .comic-btn:active {
+      transform: translate(3px, 3px);
+      box-shadow: 1px 1px 0px var(--ink-black);
+    }
+
+    .title-stroke {
+      color: #FFFFFF;
+      text-shadow:
+        3px 3px 0px var(--ink-black),
+        -1.5px -1.5px 0px var(--ink-black),
+        1.5px -1.5px 0px var(--ink-black),
+        -1.5px 1.5px 0px var(--ink-black),
+        1.5px 1.5px 0px var(--ink-black);
+    }
+
+    /* =========================================================================
+       LAYOUT PRINCIPAL: BARRA SUPERIOR (MOBILE) / BARRA LATERAL (PC/LARGAS)
+    ========================================================================= */
+    .app-shell {
+      max-width: 1320px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      flex: 1;
+    }
+
+    .top-header {
+      background-color: var(--comic-yellow);
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .header-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .header-badge {
+      display: inline-block;
+      align-self: flex-start;
+      background-color: var(--ink-black);
+      color: var(--comic-yellow);
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 4px;
+    }
+
+    .header-title {
+      font-size: clamp(1.85rem, 3.5vw, 2.5rem);
+      line-height: 1;
+    }
+
+    .header-subtitle {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #1F2937;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .progress-box {
+      background-color: #FFFFFF;
+      border: 3px solid var(--ink-black);
+      border-radius: 10px;
+      padding: 6px 14px;
+      font-size: 0.88rem;
+      font-weight: 800;
+    }
+
+    .btn-reset-header {
+      background-color: #FFFFFF;
+      color: var(--ink-black);
+      padding: 7px 14px;
+      font-size: 0.85rem;
+    }
+
+    .btn-reset-header:hover {
+      background-color: #F3F4F6;
+    }
+
+    /* Grade Principal: Em telas estreitas fica 1 coluna (barra de sentidos em cima);
+       em telas largas (>= 1024px) vira barra lateral à esquerda + área de jogo à direita */
+    .main-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (min-width: 1024px) {
+      .main-layout {
+        grid-template-columns: 310px 1fr;
+        gap: 20px;
+      }
+    }
+
+    /* =========================================================================
+       BARRA DE SENTIDOS (TOPO EM TELAS ESTREITAS / LATERAL EM TELAS LARGAS)
+    ========================================================================= */
+    .meanings-bar {
+      padding: 16px;
+      background-color: #FFFFFF;
+    }
+
+    @media (min-width: 1024px) {
+      .meanings-bar {
+        position: sticky;
+        top: 14px;
+        max-height: calc(100vh - 28px);
+        overflow-y: auto;
+      }
+    }
+
+    .meanings-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 3px solid var(--ink-black);
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+
+    .meanings-title {
+      font-size: 1.45rem;
+      line-height: 1;
+    }
+
+    .meanings-hint {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #4B5563;
+      margin-bottom: 10px;
+      line-height: 1.4;
+    }
+
+    /* Lista flexível: chips compactos horizontais no mobile, lista vertical no PC */
+    .meanings-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    @media (min-width: 1024px) {
+      .meanings-list {
+        flex-direction: column;
+        flex-wrap: nowrap;
+        gap: 8px;
+      }
+    }
+
+    .meaning-chip {
+      background-color: var(--bg-paper);
+      border: 2.5px solid var(--ink-black);
+      border-radius: 10px;
+      padding: 6px 11px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .meaning-chip-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .meaning-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background-color: var(--comic-yellow);
+      border: 2px solid var(--ink-black);
+      font-size: 0.75rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .meaning-status {
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background-color: #E5E7EB;
+      color: #4B5563;
+    }
+
+    .meaning-chip.is-filled {
+      background-color: #DBEAFE;
+      border-color: var(--comic-blue);
+    }
+
+    .meaning-chip.is-filled .meaning-status {
+      background-color: var(--comic-blue);
+      color: #FFFFFF;
+    }
+
+    /* =========================================================================
+       ÁREA DE JOGO: BANDEJA DE AFIXOS ARRASTÁVEIS + RADICAIS JÁ POSTOS
+    ========================================================================= */
+    .game-area {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .zone-box {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .zone-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 3px solid var(--ink-black);
+      padding-bottom: 10px;
+      gap: 8px;
+    }
+
+    .zone-heading {
+      font-size: 1.55rem;
+      line-height: 1;
+    }
+
+    .zone-desc {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #374151;
+    }
+
+    /* Campo 1: Peças Arrastáveis (Prefixos e Sufixos) */
+    .affix-tray {
+      min-height: 92px;
+      background-color: var(--bg-paper);
+      border: 3px dashed var(--ink-black);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .affix-tray.drag-over {
+      background-color: #FEF08A;
+      border-style: solid;
+      border-color: var(--comic-blue);
+    }
+
+    .tray-empty-note {
+      width: 100%;
+      text-align: center;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #4B5563;
+      padding: 10px;
+    }
+
+    .affix-tile {
+      background-color: var(--comic-red);
+      color: #FFFFFF;
+      border: 3px solid var(--ink-black);
+      box-shadow: 3px 3px 0px var(--ink-black);
+      border-radius: 10px;
+      padding: 8px 15px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.02rem;
+      font-weight: 800;
+      cursor: grab;
+      user-select: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+    }
+
+    /* Diferenciação visual sutil entre prefixos (terminam com -) e sufixos (começam com -) */
+    .affix-tile.is-suffix {
+      background-color: var(--comic-teal);
+    }
+
+    .affix-tile:hover {
+      transform: translate(-1px, -2px);
+      box-shadow: 4px 5px 0px var(--ink-black);
+    }
+
+    .affix-tile:active {
+      cursor: grabbing;
+    }
+
+    .affix-tile.is-selected {
+      outline: 4px solid var(--comic-blue);
+      outline-offset: 2px;
+      transform: translate(-1px, -2px);
+    }
+
+    .affix-tile.is-dragging {
+      opacity: 0.45;
+    }
+
+    /* Campo 2: Peças Já Postas (Radicais + Encaixes) */
+    .roots-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 1180px) {
+      .roots-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 620px) {
+      .roots-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .root-card {
+      background-color: var(--bg-paper);
+      border: 3px solid var(--ink-black);
+      box-shadow: 4px 4px 0px var(--ink-black);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .root-card.has-affix {
+      background-color: #FFFFFF;
+    }
+
+    .root-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .root-index-badge {
+      background-color: var(--comic-yellow);
+      border: 2px solid var(--ink-black);
+      border-radius: 7px;
+      padding: 2px 8px;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .root-meaning-tag {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #1F2937;
+      background-color: #FFFFFF;
+      border: 2px solid var(--ink-black);
+      border-radius: 8px;
+      padding: 2px 9px;
+      text-align: right;
+    }
+
+    /* Área de encaixe da palavra: [Slot] + Radical OU Radical + [Slot] */
+    .word-assembly {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 48px;
+    }
+
+    .root-piece {
+      background-color: #FFFFFF;
+      border: 3px solid var(--ink-black);
+      border-radius: 10px;
+      padding: 8px 13px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--ink-black);
+      user-select: none;
+    }
+
+    .drop-slot {
+      min-width: 84px;
+      height: 44px;
+      border: 3px dashed #6B7280;
+      border-radius: 10px;
+      background-color: rgba(255, 255, 255, 0.75);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 10px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: #6B7280;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .drop-slot:hover {
+      border-color: var(--comic-blue);
+      background-color: #EFF6FF;
+    }
+
+    .drop-slot.drag-over {
+      border-style: solid;
+      border-color: var(--comic-blue);
+      background-color: #FEF08A;
+      transform: scale(1.05);
+    }
+
+    /* Quando o slot já contém uma peça encaixada */
+    .drop-slot.occupied {
+      border-style: solid;
+      border-color: var(--ink-black);
+      background-color: var(--comic-red);
+      color: #FFFFFF;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1rem;
+      box-shadow: 2px 2px 0px var(--ink-black);
+      cursor: grab;
+    }
+
+    .drop-slot.occupied.is-suffix-piece {
+      background-color: var(--comic-teal);
+    }
+
+    .drop-slot.occupied.is-selected-slot {
+      outline: 4px solid var(--comic-blue);
+      outline-offset: 2px;
+    }
+
+    /* =========================================================================
+       POPUP / MODAL DE CONCLUSÃO (SEM VALIDAÇÃO DE ERROS EM TEMPO REAL)
+    ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background-color: rgba(17, 17, 17, 0.72);
+      backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      max-width: 560px;
+      width: 100%;
+      background-color: #FFFFFF;
+      border: 4px solid var(--ink-black);
+      box-shadow: 8px 8px 0px var(--ink-black);
+      border-radius: 20px;
+      overflow: hidden;
+      animation: popIn 0.22s ease-out;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    .modal-header {
+      background-color: var(--comic-yellow);
+      border-bottom: 3px solid var(--ink-black);
+      padding: 20px 22px;
+      text-align: center;
+    }
+
+    .modal-title {
+      font-size: 2.2rem;
+      line-height: 1;
+    }
+
+    .modal-body {
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-text {
+      font-size: 0.95rem;
+      font-weight: 600;
+      line-height: 1.55;
+      color: #1F2937;
+      text-align: center;
+    }
+
+    .json-preview-box {
+      background-color: #111827;
+      color: #F9FAFB;
+      border: 3px solid var(--ink-black);
+      border-radius: 12px;
+      padding: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      max-height: 170px;
+      overflow-y: auto;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .copy-feedback {
+      background-color: #DCFCE7;
+      border: 2.5px solid #16A34A;
+      color: #14532D;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .modal-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 520px) {
+      .modal-buttons {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .btn-retry {
+      background-color: #FFFFFF;
+      color: var(--ink-black);
+      padding: 13px 16px;
+      font-size: 0.92rem;
+      line-height: 1.25;
+    }
+
+    .btn-retry:hover {
+      background-color: #F3F4F6;
+    }
+
+    .btn-copy-json {
+      background-color: var(--comic-teal);
+      color: #FFFFFF;
+      padding: 13px 16px;
+      font-size: 0.98rem;
+      text-shadow: 1.5px 1.5px 0px var(--ink-black);
+    }
+
+    .btn-copy-json:hover {
+      background-color: #25A99D;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-shell">
+    <!-- CABEÇALHO PRINCIPAL -->
+    <header class="comic-panel top-header">
+      <div class="header-title-group">
+        <span class="header-badge">Inglês Instrumental • Afixos em TI</span>
+        <h1 class="font-comic header-title title-stroke">AFFIX BUILDER HQ</h1>
+        <p class="header-subtitle">
+          Arraste (ou toque) cada prefixo/sufixo para encaixá-lo no radical correspondente ao sentido desejado.
+        </p>
+      </div>
+
+      <div class="header-actions">
+        <div id="progress-pill" class="progress-box">
+          Encaixados: 0 / 12
+        </div>
+        <button type="button" id="btn-reset-all" class="comic-btn btn-reset-header">
+          ↻ Embaralhar / Reiniciar
+        </button>
+      </div>
+    </header>
+
+    <!-- LAYOUT ADAPTATIVO: BARRA SUPERIOR (ESTREITO) / BARRA LATERAL (PC/LARGO) + ÁREA DE JOGO -->
+    <div class="main-layout">
+
+      <!-- BARRA DE SENTIDOS (TOPO EM TELAS ESTREITAS / LATERAL ESQUERDA EM PC) -->
+      <aside class="comic-panel meanings-bar" aria-label="Sentidos das palavras">
+        <div class="meanings-header">
+          <h2 class="font-comic meanings-title">SENTIDOS-ALVO</h2>
+          <span style="font-size:0.75rem;font-weight:800;background:#FFD60A;border:2px solid #111;padding:2px 8px;border-radius:999px;">PT-BR</span>
+        </div>
+        <p class="meanings-hint">
+          Use estes sentidos para decidir qual prefixo ou sufixo encaixar em cada radical:
+        </p>
+        <div id="meanings-list" class="meanings-list">
+          <!-- Preenchido via JS -->
+        </div>
+      </aside>
+
+      <!-- ÁREA DE JOGO -->
+      <main class="game-area">
+
+        <!-- CAMPO 1: PEÇAS ARRASTÁVEIS (PREFIXOS E SUFIXOS DO INFOGRÁFICO) -->
+        <section class="comic-panel zone-box">
+          <div class="zone-top">
+            <div>
+              <h2 class="font-comic zone-heading">1. PEÇAS ARRASTÁVEIS (PREFIXOS &amp; SUFIXOS)</h2>
+              <p class="zone-desc">
+                Arraste uma peça até o espaço pontilhado de um radical (ou clique na peça e depois no espaço).
+              </p>
+            </div>
+            <div style="display:flex;gap:6px;font-size:0.74rem;font-weight:800;">
+              <span style="background:#FF3B30;color:#FFF;border:2px solid #111;border-radius:6px;padding:2px 8px;">Prefixo (antes)</span>
+              <span style="background:#2EC4B6;color:#FFF;border:2px solid #111;border-radius:6px;padding:2px 8px;">Sufixo (depois)</span>
+            </div>
+          </div>
+
+          <div id="affix-tray" class="affix-tray">
+            <!-- Peças arrastáveis geradas via JS -->
+          </div>
+        </section>
+
+        <!-- CAMPO 2: PEÇAS JÁ POSTAS (RADICAIS DAS PALAVRAS) -->
+        <section class="comic-panel zone-box">
+          <div class="zone-top">
+            <div>
+              <h2 class="font-comic zone-heading">2. RADICAIS JÁ POSTOS (ENCAIXE OS AFIXOS)</h2>
+              <p class="zone-desc">
+                Clique em uma peça já encaixada se quiser devolvê-la para a bandeja superior.
+              </p>
+            </div>
+          </div>
+
+          <div id="roots-grid" class="roots-grid">
+            <!-- Cartões de radicais gerados via JS -->
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       POPUP DE CONCLUSÃO (EXIBIDO QUANDO TODOS OS 12 ENCAIXES SÃO FEITOS)
+  ========================================================================= -->
+  <div id="completion-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-heading">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span class="header-badge" style="margin-bottom:6px;">Todas as peças encaixadas!</span>
+        <h2 id="modal-heading" class="font-comic modal-title title-stroke">ENCERRAR ATIVIDADE?</h2>
+      </div>
+
+      <div class="modal-body">
+        <p class="modal-text">
+          Você preencheu todos os <strong>12 radicais</strong>! Como não há correção automática nesta etapa, revise suas escolhas ou copie o JSON das suas respostas para enviar ao docente.
+        </p>
+
+        <div id="json-preview-box" class="json-preview-box"></div>
+
+        <div id="copy-feedback" class="copy-feedback hidden">
+          ✔ Array JSON copiado para a área de transferência! Cole na plataforma da disciplina.
+        </div>
+
+        <div class="modal-buttons">
+          <button type="button" id="btn-not-convinced" class="comic-btn btn-retry">
+            Tentar novamente /<br>Não estou convicto
+          </button>
+          <button type="button" id="btn-copy-answers" class="comic-btn btn-copy-json">
+            📋 Copiar respostas
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       LÓGICA DO JOGO (DRAG & DROP, TOQUE, SEM VALIDAÇÃO EM TEMPO REAL, JSON)
+  ========================================================================= -->
+  <script>
+    (function () {
+      "use strict";
+
+      /**
+       * Base de itens extraída do infográfico "AFIXOS ESSENCIAIS EM TI: O RESUMO!"
+       * Inclui prefixos (un-, re-) e sufixos (-ion, -er, -able, -ible, -less, -ful).
+       * position: 'prefix' (encaixe à esquerda do radical) | 'suffix' (encaixe à direita do radical)
+       */
+      const WORD_ITEMS = [
+        { id: 1,  meaning: "desfazer",       root: "do",       expectedAffix: "un-",   position: "prefix" },
+        { id: 2,  meaning: "desinstalar",    root: "install",  expectedAffix: "un-",   position: "prefix" },
+        { id: 3,  meaning: "descompactar",   root: "zip",      expectedAffix: "un-",   position: "prefix" },
+        { id: 4,  meaning: "reiniciar",      root: "boot",     expectedAffix: "re-",   position: "prefix" },
+        { id: 5,  meaning: "reescrever",     root: "write",    expectedAffix: "re-",   position: "prefix" },
+        { id: 6,  meaning: "conexão",        root: "connect",  expectedAffix: "-ion",  position: "suffix" },
+        { id: 7,  meaning: "execução",       root: "execut",   expectedAffix: "-ion",  position: "suffix" },
+        { id: 8,  meaning: "programador",    root: "programm", expectedAffix: "-er",   position: "suffix" },
+        { id: 9,  meaning: "depuração (depurador)", root: "debugg", expectedAffix: "-er", position: "suffix" },
+        { id: 10, meaning: "legível",        root: "read",     expectedAffix: "-able", position: "suffix" },
+        { id: 11, meaning: "compatível",     root: "compat",   expectedAffix: "-ible", position: "suffix" },
+        { id: 12, meaning: "sem fio / útil", root: "wire",     expectedAffix: "-less", position: "suffix" }
+      ];
+
+      // Ajuste de sentido direto e claro para o item 12 ("sem fio") + inclusão de "útil" no lugar de "execução"
+      // para contemplar todos os blocos do infográfico (un-, re-, -ion, -er, -able, -ible, -less, -ful).
+      const BOARD_ITEMS = [
+        { id: 1,  meaning: "desfazer",      root: "do",       expectedAffix: "un-",   position: "prefix" },
+        { id: 2,  meaning: "desinstalar",   root: "install",  expectedAffix: "un-",   position: "prefix" },
+        { id: 3,  meaning: "descompactar",  root: "zip",      expectedAffix: "un-",   position: "prefix" },
+        { id: 4,  meaning: "reiniciar",     root: "boot",     expectedAffix: "re-",   position: "prefix" },
+        { id: 5,  meaning: "reescrever",    root: "write",    expectedAffix: "re-",   position: "prefix" },
+        { id: 6,  meaning: "conexão",       root: "connect",  expectedAffix: "-ion",  position: "suffix" },
+        { id: 7,  meaning: "programador",   root: "programm", expectedAffix: "-er",   position: "suffix" },
+        { id: 8,  meaning: "depuração",     root: "debugg",   expectedAffix: "-er",   position: "suffix" },
+        { id: 9,  meaning: "legível",       root: "read",     expectedAffix: "-able", position: "suffix" },
+        { id: 10, meaning: "compatível",    root: "compat",   expectedAffix: "-ible", position: "suffix" },
+        { id: 11, meaning: "sem fio",       root: "wire",     expectedAffix: "-less", position: "suffix" },
+        { id: 12, meaning: "útil",          root: "use",      expectedAffix: "-ful",  position: "suffix" }
+      ];
+
+      // Estado da Partida
+      let trayPieces = [];     // Array de objetos { uid: string, text: string }
+      let slottedPieces = {};  // Mapa: itemId -> { uid: string, text: string } | null
+      let dragState = null;    // { from: 'tray' | 'slot', uid: string, sourceSlotId?: number }
+      let selectedPiece = null; // Suporte para clique/toque: { from: 'tray' | 'slot', uid: string, sourceSlotId?: number }
+
+      // Referências DOM
+      const meaningsListEl = document.getElementById("meanings-list");
+      const affixTrayEl = document.getElementById("affix-tray");
+      const rootsGridEl = document.getElementById("roots-grid");
+      const progressPillEl = document.getElementById("progress-pill");
+
+      const completionModalEl = document.getElementById("completion-modal");
+      const jsonPreviewBoxEl = document.getElementById("json-preview-box");
+      const copyFeedbackEl = document.getElementById("copy-feedback");
+
+      /**
+       * Embaralha um array usando Fisher-Yates
+       */
+      function shuffleArray(arr) {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      /**
+       * Inicializa ou reinicia o tabuleiro do zero
+       */
+      function initGame() {
+        slottedPieces = {};
+        BOARD_ITEMS.forEach((item) => {
+          slottedPieces[item.id] = null;
+        });
+
+        const rawAffixes = BOARD_ITEMS.map((item, idx) => ({
+          uid: `affix-${idx}-${item.expectedAffix}`,
+          text: item.expectedAffix
+        }));
+
+        trayPieces = shuffleArray(rawAffixes);
+        dragState = null;
+        selectedPiece = null;
+
+        completionModalEl.classList.add("hidden");
+        copyFeedbackEl.classList.add("hidden");
+
+        renderAll();
+      }
+
+      /**
+       * Verifica se uma string de afixo representa um sufixo (inicia com '-')
+       */
+      function isSuffixText(affixText) {
+        return affixText.startsWith("-");
+      }
+
+      /**
+       * Renderiza a barra de sentidos, a bandeja de afixos e os cartões de radicais
+       */
+      function renderAll() {
+        renderMeaningsBar();
+        renderAffixTray();
+        renderRootsGrid();
+        updateProgressCounter();
+      }
+
+      /**
+       * Renderiza os sentidos em PT-BR (barra superior em mobile / barra lateral em PC)
+       */
+      function renderMeaningsBar() {
+        meaningsListEl.innerHTML = "";
+
+        BOARD_ITEMS.forEach((item) => {
+          const isFilled = slottedPieces[item.id] !== null;
+          const chip = document.createElement("div");
+          chip.className = `meaning-chip${isFilled ? " is-filled" : ""}`;
+
+          chip.innerHTML = `
+            <div class="meaning-chip-left">
+              <span class="meaning-num">${String(item.id).padStart(2, "0")}</span>
+              <span>${item.meaning}</span>
+            </div>
+            <span class="meaning-status">${isFilled ? "✓" : "•"}</span>
+          `;
+
+          meaningsListEl.appendChild(chip);
+        });
+      }
+
+      /**
+       * Renderiza o campo de peças arrastáveis (prefixos e sufixos)
+       */
+      function renderAffixTray() {
+        affixTrayEl.innerHTML = "";
+
+        if (trayPieces.length === 0) {
+          const emptyNote = document.createElement("div");
+          emptyNote.className = "tray-empty-note";
+          emptyNote.textContent = "Todas as peças foram encaixadas nos radicais abaixo!";
+          affixTrayEl.appendChild(emptyNote);
+          return;
+        }
+
+        trayPieces.forEach((piece) => {
+          const tile = document.createElement("div");
+          tile.className = "affix-tile";
+          if (isSuffixText(piece.text)) {
+            tile.classList.add("is-suffix");
+          }
+          if (selectedPiece && selectedPiece.uid === piece.uid) {
+            tile.classList.add("is-selected");
+          }
+
+          tile.textContent = piece.text;
+          tile.draggable = true;
+
+          // Eventos de Drag
+          tile.addEventListener("dragstart", (e) => {
+            dragState = { from: "tray", uid: piece.uid };
+            selectedPiece = null;
+            tile.classList.add("is-dragging");
+            if (e.dataTransfer) {
+              e.dataTransfer.effectAllowed = "move";
+              e.dataTransfer.setData("text/plain", piece.uid);
+            }
+          });
+
+          tile.addEventListener("dragend", () => {
+            tile.classList.remove("is-dragging");
+            dragState = null;
+            clearDragHighlights();
+          });
+
+          // Suporte a clique/toque para selecionar
+          tile.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (selectedPiece && selectedPiece.uid === piece.uid) {
+              selectedPiece = null;
+            } else {
+              selectedPiece = { from: "tray", uid: piece.uid };
+            }
+            renderAll();
+          });
+
+          affixTrayEl.appendChild(tile);
+        });
+      }
+
+      /**
+       * Renderiza o campo de peças já postas (radicais) com seus respectivos espaços de encaixe
+       */
+      function renderRootsGrid() {
+        rootsGridEl.innerHTML = "";
+
+        BOARD_ITEMS.forEach((item) => {
+          const attached = slottedPieces[item.id];
+          const card = document.createElement("div");
+          card.className = `root-card${attached ? " has-affix" : ""}`;
+
+          // Cabeçalho do card com número e sentido correspondente
+          const topRow = document.createElement("div");
+          topRow.className = "root-card-top";
+          topRow.innerHTML = `
+            <span class="root-index-badge">#${String(item.id).padStart(2, "0")}</span>
+            <span class="root-meaning-tag">${item.meaning}</span>
+          `;
+          card.appendChild(topRow);
+
+          // Linha de montagem: [Slot] + Radical (prefixo) OU Radical + [Slot] (sufixo)
+          const assemblyRow = document.createElement("div");
+          assemblyRow.className = "word-assembly";
+
+          const rootBox = document.createElement("div");
+          rootBox.className = "root-piece";
+          rootBox.textContent = item.root;
+
+          const slotBox = document.createElement("div");
+          slotBox.className = "drop-slot";
+
+          if (attached) {
+            slotBox.classList.add("occupied");
+            if (isSuffixText(attached.text)) {
+              slotBox.classList.add("is-suffix-piece");
+            }
+            if (selectedPiece && selectedPiece.uid === attached.uid) {
+              slotBox.classList.add("is-selected-slot");
+            }
+            slotBox.textContent = attached.text;
+            slotBox.draggable = true;
+            slotBox.title = "Arraste para trocar ou clique para devolver à bandeja";
+
+            slotBox.addEventListener("dragstart", (e) => {
+              dragState = { from: "slot", uid: attached.uid, sourceSlotId: item.id };
+              selectedPiece = null;
+              slotBox.classList.add("is-dragging");
+              if (e.dataTransfer) {
+                e.dataTransfer.effectAllowed = "move";
+                e.dataTransfer.setData("text/plain", attached.uid);
+              }
+            });
+
+            slotBox.addEventListener("dragend", () => {
+              slotBox.classList.remove("is-dragging");
+              dragState = null;
+              clearDragHighlights();
+            });
+          } else {
+            slotBox.textContent = item.position === "prefix" ? "prefixo" : "sufixo";
+          }
+
+          // Eventos de Drop no slot (aceita qualquer peça sem validar erro!)
+          slotBox.addEventListener("dragover", (e) => {
+            e.preventDefault();
+            if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
+            slotBox.classList.add("drag-over");
+          });
+
+          slotBox.addEventListener("dragleave", () => {
+            slotBox.classList.remove("drag-over");
+          });
+
+          slotBox.addEventListener("drop", (e) => {
+            e.preventDefault();
+            slotBox.classList.remove("drag-over");
+            if (dragState) {
+              const currentDrag = { ...dragState };
+              dragState = null;
+              placePieceInSlot(currentDrag, item.id);
+            }
+          });
+
+          // Eventos de Clique/Toque no slot
+          slotBox.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (selectedPiece) {
+              const currentSel = { ...selectedPiece };
+              selectedPiece = null;
+              // Se clicou no mesmo slot já selecionado, devolve para a bandeja
+              if (currentSel.from === "slot" && currentSel.sourceSlotId === item.id) {
+                returnSlotPieceToTray(item.id);
+              } else {
+                placePieceInSlot(currentSel, item.id);
+              }
+            } else if (attached) {
+              // Clique direto em peça encaixada devolve para a bandeja
+              returnSlotPieceToTray(item.id);
+            }
+          });
+
+          // Posiciona o encaixe antes ou depois do radical
+          if (item.position === "prefix") {
+            assemblyRow.appendChild(slotBox);
+            assemblyRow.appendChild(rootBox);
+          } else {
+            assemblyRow.appendChild(rootBox);
+            assemblyRow.appendChild(slotBox);
+          }
+
+          card.appendChild(assemblyRow);
+          rootsGridEl.appendChild(card);
+        });
+      }
+
+      /**
+       * Encaixa uma peça (vinda da bandeja ou de outro slot) no slot alvo.
+       * Não realiza nenhuma validação de certo/errado em tempo real.
+       */
+      function placePieceInSlot(source, targetSlotId) {
+        if (!source) return;
+
+        if (source.from === "tray") {
+          const trayIndex = trayPieces.findIndex((p) => p.uid === source.uid);
+          if (trayIndex === -1) return;
+
+          const [movingPiece] = trayPieces.splice(trayIndex, 1);
+          const displacedPiece = slottedPieces[targetSlotId];
+
+          if (displacedPiece) {
+            trayPieces.push(displacedPiece);
+          }
+          slottedPieces[targetSlotId] = movingPiece;
+        } else if (source.from === "slot") {
+          if (source.sourceSlotId === targetSlotId) return;
+
+          const movingPiece = slottedPieces[source.sourceSlotId];
+          const targetPiece = slottedPieces[targetSlotId];
+
+          slottedPieces[targetSlotId] = movingPiece;
+          slottedPieces[source.sourceSlotId] = targetPiece;
+        }
+
+        renderAll();
+        checkIfAllSlotsFilled();
+      }
+
+      /**
+       * Devolve a peça encaixada em um slot de volta para a bandeja de arrastáveis
+       */
+      function returnSlotPieceToTray(slotId) {
+        const piece = slottedPieces[slotId];
+        if (!piece) return;
+
+        slottedPieces[slotId] = null;
+        trayPieces.push(piece);
+        selectedPiece = null;
+        renderAll();
+      }
+
+      function clearDragHighlights() {
+        affixTrayEl.classList.remove("drag-over");
+        document.querySelectorAll(".drop-slot.drag-over").forEach((el) => {
+          el.classList.remove("drag-over");
+        });
+      }
+
+      /**
+       * Atualiza o contador de encaixes no cabeçalho
+       */
+      function updateProgressCounter() {
+        const filledCount = BOARD_ITEMS.filter((item) => slottedPieces[item.id] !== null).length;
+        progressPillEl.textContent = `Encaixados: ${filledCount} / ${BOARD_ITEMS.length}`;
+      }
+
+      /**
+       * Gera o array JSON com os pares encaixados pelo estudante para revisão manual do docente
+       */
+      function buildStudentAnswersJson() {
+        const answersArray = BOARD_ITEMS.map((item) => {
+          const chosen = slottedPieces[item.id];
+          const affixText = chosen ? chosen.text : "";
+          const cleanAffix = affixText.replace(/^-|-$/g, "");
+          const combinedWord =
+            item.position === "prefix"
+              ? `${cleanAffix}${item.root}`
+              : `${item.root}${cleanAffix}`;
+
+          return {
+            item: item.id,
+            sentido: item.meaning,
+            radical: item.root,
+            afixo_encaixado: affixText,
+            palavra_formada: combinedWord
+          };
+        });
+
+        return JSON.stringify(answersArray, null, 2);
+      }
+
+      /**
+       * Abre o popup automaticamente assim que todos os espaços estiverem preenchidos
+       */
+      function checkIfAllSlotsFilled() {
+        const allFilled = BOARD_ITEMS.every((item) => slottedPieces[item.id] !== null);
+        if (!allFilled) return;
+
+        const jsonOutput = buildStudentAnswersJson();
+        jsonPreviewBoxEl.textContent = jsonOutput;
+        copyFeedbackEl.classList.add("hidden");
+        completionModalEl.classList.remove("hidden");
+      }
+
+      /**
+       * Copia o JSON das respostas para a área de transferência via document.execCommand('copy')
+       */
+      function copyAnswersToClipboard() {
+        const jsonString = buildStudentAnswersJson();
+
+        const tempTextarea = document.createElement("textarea");
+        tempTextarea.value = jsonString;
+        tempTextarea.setAttribute("readonly", "");
+        tempTextarea.style.position = "fixed";
+        tempTextarea.style.left = "-9999px";
+        document.body.appendChild(tempTextarea);
+
+        tempTextarea.select();
+        tempTextarea.setSelectionRange(0, tempTextarea.value.length);
+
+        try {
+          document.execCommand("copy");
+          copyFeedbackEl.classList.remove("hidden");
+        } catch (err) {
+          copyFeedbackEl.textContent = "Selecione e copie o bloco JSON exibido acima manualmente.";
+          copyFeedbackEl.classList.remove("hidden");
+        } finally {
+          document.body.removeChild(tempTextarea);
+        }
+      }
+
+      // Dropzone na bandeja superior para devolver peças arrastadas dos radicais
+      affixTrayEl.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
+        affixTrayEl.classList.add("drag-over");
+      });
+
+      affixTrayEl.addEventListener("dragleave", () => {
+        affixTrayEl.classList.remove("drag-over");
+      });
+
+      affixTrayEl.addEventListener("drop", (e) => {
+        e.preventDefault();
+        affixTrayEl.classList.remove("drag-over");
+        if (dragState && dragState.from === "slot") {
+          const slotId = dragState.sourceSlotId;
+          dragState = null;
+          returnSlotPieceToTray(slotId);
+        }
+      });
+
+      // Listeners dos botões de controle e do popup final
+      document.getElementById("btn-reset-all").addEventListener("click", initGame);
+
+      document.getElementById("btn-not-convinced").addEventListener("click", () => {
+        // Fecha o popup para que o aluno possa revisar ou trocar peças livremente
+        completionModalEl.classList.add("hidden");
+      });
+
+      document.getElementById("btn-copy-answers").addEventListener("click", copyAnswersToClipboard);
+
+      // Inicia o jogo ao carregar
+      initGame();
+    })();
+  </script>
+</body>
+</html>
